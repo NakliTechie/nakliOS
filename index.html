@@ -1724,6 +1724,9 @@ const APPS = [
   { id:'vocella', name:'nCards', url:'./apps/vocella/', embedUrl:'./apps/vocella/', glyph:'🗂️', bg:'ok',
     description:'Read Anki flashcards in the browser. Six language decks ship on the shelf (Spanish, French, German, Japanese, Chinese, Korean for English speakers), or open your own .apkg. No account, no upload.', tags:['education','learning','language','flashcards'],
     svg:`<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/><line x1="7" y1="12" x2="13" y2="12"/>` },
+  { id:'tonella', name:'nTheory', url:'./apps/tonella/', embedUrl:'./apps/tonella/', commands:'./apps/tonella/commands.json', glyph:'🎼', bg:'brand',
+    description:'Music theory drills on drawn notation: intervals, key signatures and scale degrees, with instant feedback and spaced review. Follows Open Music Theory and links to its chapters. Progress stays on your Folder, Crate or browser.', tags:['education','learning','music','theory'],
+    svg:`<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>` },
   { id:'lectella', name:'nResearch', url:'./apps/lectella/', embedUrl:'./apps/lectella/', commands:'./apps/lectella/commands.json', glyph:'📓', bg:'act',
     description:'A research notebook: add your sources, write notes beside them, and ask questions answered from your sources with numbered citations. Plain files on your Folder or Crate.', tags:['research','notes','ai','tool'],
     svg:`<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="12" y1="12" x2="16" y2="12"/>` },
@@ -2021,7 +2024,7 @@ const FOLDERS = [
   // were added straight to the desktop (5e7168e) with none, and the lane was red for it. Since desktop
   // defaults version 5 they live here only, off the desktop (DESKTOP_DEFAULTS_RETIRED).
   { id:'fld-learn', kind:'folder', name:'Learn', glyph:'🎓', bg:'brand',
-    apps:['abhyas','chapters','vocella'] },
+    apps:['abhyas','chapters','vocella','tonella'] },
 ];
 if (THIRD_PARTY_CATALOG_APPS.length){
   FOLDERS.push({

@@ -5896,6 +5896,34 @@
           "destination": "social.png"
         }
       ]
+    },
+    {
+      "id": "tonella",
+      "repo": "NakliTechie/tonella",
+      "ref": "main",
+      "files": [
+        {
+          "source": "index.html",
+          "destination": "index.html",
+          "managedSdk": "inline"
+        },
+        {
+          "source": "commands.json",
+          "destination": "commands.json"
+        },
+        {
+          "source": "LICENSE",
+          "destination": "LICENSE"
+        },
+        {
+          "source": "vendor/abcjs-basic-min.js",
+          "destination": "vendor/abcjs-basic-min.js"
+        },
+        {
+          "source": "vendor/abcjs-LICENSE.txt",
+          "destination": "vendor/abcjs-LICENSE.txt"
+        }
+      ]
     }
   ]
 }

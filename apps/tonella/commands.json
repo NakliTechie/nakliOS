@@ -1,0 +1,31 @@
+{
+  "commands": [
+    {
+      "name": "drill.status",
+      "description": "One read of the whole situation: the drill, the card on screen with its answer, the session score and progress per drill.",
+      "scope": "read",
+      "input": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "drill.set",
+      "description": "Switch to a drill and draw a card. Setting the active drill again changes nothing.",
+      "scope": "write",
+      "input": {
+        "type": "object",
+        "properties": { "drill": { "type": "string", "enum": ["interval", "keysig", "degree", "mixed"] } }
+      }
+    },
+    {
+      "name": "card.next",
+      "description": "Draw the next card from the schedule.",
+      "scope": "write",
+      "input": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "progress.export",
+      "description": "Return the stored progress record: the active drill and, per item, its box, due time and score.",
+      "scope": "read",
+      "input": { "type": "object", "properties": {} }
+    }
+  ]
+}
