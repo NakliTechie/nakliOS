@@ -8789,21 +8789,21 @@
       "id": "tonella",
       "repo": "NakliTechie/tonella",
       "requestedRef": "main",
-      "resolvedCommit": "31be171ff997ef33ed47c7ce0c03124ba00f0575",
+      "resolvedCommit": "7ae11dd06750aff35b5a84e8be8f1dcf0ba66f71",
       "files": [
         {
           "source": "index.html",
           "destination": "index.html",
-          "sha256": "1337bcf6afd1a843f8e0bc1c66c024c8cf93c73c929a838faa44cc0b0d6c0bd0",
-          "bytes": 105560,
-          "originalSourceSha256": "65cbd2023ce6b6c64490169c7b702763bf8f77e31e41f720dfcc05ace1078cc1",
+          "sha256": "87fc3e1b9b98dee4385e244df14ec51a9b578a8fba43f1884c01a4017383c8f3",
+          "bytes": 137776,
+          "originalSourceSha256": "3423d4da410989622b5502ebbae6366629b88d4c942d53f01d31f58cdb74d269",
           "sdkSha256": "52152ed70c3eadf8be3ab9799568b82a68357b0dfecb15c46b15c634e011800d"
         },
         {
           "source": "commands.json",
           "destination": "commands.json",
-          "sha256": "beb64ae4abafe15a1b741e148587c76f987d4c6a35ec20057f03b6ca8d13b2ce",
-          "bytes": 1041
+          "sha256": "eb857d12e3caecdaf44758bb55ccd908c7702a68f50e38beb1601d686697b2fd",
+          "bytes": 1420
         },
         {
           "source": "LICENSE",
