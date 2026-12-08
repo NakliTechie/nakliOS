@@ -5922,6 +5922,110 @@
         {
           "source": "vendor/abcjs-LICENSE.txt",
           "destination": "vendor/abcjs-LICENSE.txt"
+        },
+        {
+          "source": "book/LICENSE.md",
+          "destination": "book/LICENSE.md"
+        },
+        {
+          "source": "book/aspn.html",
+          "destination": "book/aspn.html"
+        },
+        {
+          "source": "book/chords-in-satb-style.html",
+          "destination": "book/chords-in-satb-style.html"
+        },
+        {
+          "source": "book/clefs.html",
+          "destination": "book/clefs.html"
+        },
+        {
+          "source": "book/compound-meters-and-time-signatures.html",
+          "destination": "book/compound-meters-and-time-signatures.html"
+        },
+        {
+          "source": "book/figured-bass.html",
+          "destination": "book/figured-bass.html"
+        },
+        {
+          "source": "book/half-and-whole-steps.html",
+          "destination": "book/half-and-whole-steps.html"
+        },
+        {
+          "source": "book/intervals.html",
+          "destination": "book/intervals.html"
+        },
+        {
+          "source": "book/intro-to-diatonic-modes-and-the-chromatic-scale.html",
+          "destination": "book/intro-to-diatonic-modes-and-the-chromatic-scale.html"
+        },
+        {
+          "source": "book/introduction-to-western-musical-notation.html",
+          "destination": "book/introduction-to-western-musical-notation.html"
+        },
+        {
+          "source": "book/inversion.html",
+          "destination": "book/inversion.html"
+        },
+        {
+          "source": "book/major-scales.html",
+          "destination": "book/major-scales.html"
+        },
+        {
+          "source": "book/minor-scales.html",
+          "destination": "book/minor-scales.html"
+        },
+        {
+          "source": "book/notating-rhythm.html",
+          "destination": "book/notating-rhythm.html"
+        },
+        {
+          "source": "book/notation-of-notes-clefs-and-ledger-lines.html",
+          "destination": "book/notation-of-notes-clefs-and-ledger-lines.html"
+        },
+        {
+          "source": "book/other-aspects-of-notation.html",
+          "destination": "book/other-aspects-of-notation.html"
+        },
+        {
+          "source": "book/other-rhythmic-essentials.html",
+          "destination": "book/other-rhythmic-essentials.html"
+        },
+        {
+          "source": "book/part-fundamentals.html",
+          "destination": "book/part-fundamentals.html"
+        },
+        {
+          "source": "book/roman-numerals.html",
+          "destination": "book/roman-numerals.html"
+        },
+        {
+          "source": "book/seventh-chords.html",
+          "destination": "book/seventh-chords.html"
+        },
+        {
+          "source": "book/simple-meter-and-time-signatures.html",
+          "destination": "book/simple-meter-and-time-signatures.html"
+        },
+        {
+          "source": "book/texture.html",
+          "destination": "book/texture.html"
+        },
+        {
+          "source": "book/the-basics-of-sight-singing-and-dictation.html",
+          "destination": "book/the-basics-of-sight-singing-and-dictation.html"
+        },
+        {
+          "source": "book/the-keyboard-and-grand-staff.html",
+          "destination": "book/the-keyboard-and-grand-staff.html"
+        },
+        {
+          "source": "book/toc.json",
+          "destination": "book/toc.json"
+        },
+        {
+          "source": "book/triads.html",
+          "destination": "book/triads.html"
         }
       ]
     }

@@ -8789,21 +8789,21 @@
       "id": "tonella",
       "repo": "NakliTechie/tonella",
       "requestedRef": "main",
-      "resolvedCommit": "7ae11dd06750aff35b5a84e8be8f1dcf0ba66f71",
+      "resolvedCommit": "0e194323e24bfa5089b0dc1f5d5cd3e5f14c4e9e",
       "files": [
         {
           "source": "index.html",
           "destination": "index.html",
-          "sha256": "87fc3e1b9b98dee4385e244df14ec51a9b578a8fba43f1884c01a4017383c8f3",
-          "bytes": 137776,
-          "originalSourceSha256": "3423d4da410989622b5502ebbae6366629b88d4c942d53f01d31f58cdb74d269",
+          "sha256": "91a1a36af2600600be66ff5ef82ecb7926dacde93cac0dc9e5b564097ec4a198",
+          "bytes": 157155,
+          "originalSourceSha256": "b1850920236490039a4b370918a8f960ec2bdc0d867fb6463d20df8fa3f965ad",
           "sdkSha256": "52152ed70c3eadf8be3ab9799568b82a68357b0dfecb15c46b15c634e011800d"
         },
         {
           "source": "commands.json",
           "destination": "commands.json",
-          "sha256": "eb857d12e3caecdaf44758bb55ccd908c7702a68f50e38beb1601d686697b2fd",
-          "bytes": 1420
+          "sha256": "0fc73a67a7bdb07f3ac4eb28546b8154a089917499058f199bdf6fd9ba81a11d",
+          "bytes": 2539
         },
         {
           "source": "LICENSE",
@@ -8822,6 +8822,162 @@
           "destination": "vendor/abcjs-LICENSE.txt",
           "sha256": "d7bdcd152b978adee22a2f9b92a4d72c4ec2c20a86512766c7c210b462b54702",
           "bytes": 1135
+        },
+        {
+          "source": "book/LICENSE.md",
+          "destination": "book/LICENSE.md",
+          "sha256": "20f25ca7668c9cf8ca89ffdf76a80fdd0c651e1b721f2a29c2de10cee3dbdd1e",
+          "bytes": 4819
+        },
+        {
+          "source": "book/aspn.html",
+          "destination": "book/aspn.html",
+          "sha256": "22f1c3e32c271cb6032195c7a314a87fe7be529722730aa69583205754ef72dc",
+          "bytes": 67839
+        },
+        {
+          "source": "book/chords-in-satb-style.html",
+          "destination": "book/chords-in-satb-style.html",
+          "sha256": "5047dd1574df965cf6e6f41a898eedf45314ac2a924140d117af9fabea1f6e35",
+          "bytes": 12273
+        },
+        {
+          "source": "book/clefs.html",
+          "destination": "book/clefs.html",
+          "sha256": "b6671886dac32ae81c6db652db765506286aa96bb1c65373458763ae76146014",
+          "bytes": 551846
+        },
+        {
+          "source": "book/compound-meters-and-time-signatures.html",
+          "destination": "book/compound-meters-and-time-signatures.html",
+          "sha256": "c5a38f87c0e0bc2f9e1845e59c4b1d2ffa7ab517b0c0f5e913be93998976ef37",
+          "bytes": 49730
+        },
+        {
+          "source": "book/figured-bass.html",
+          "destination": "book/figured-bass.html",
+          "sha256": "13235ced958e00871c3b57ddee630594421421c4c28f195c652a7dff2546a6c8",
+          "bytes": 19561
+        },
+        {
+          "source": "book/half-and-whole-steps.html",
+          "destination": "book/half-and-whole-steps.html",
+          "sha256": "d9efcdd0a917f2609365a1ef04073011444b64d36148e3d377f23e9450cd8950",
+          "bytes": 459798
+        },
+        {
+          "source": "book/intervals.html",
+          "destination": "book/intervals.html",
+          "sha256": "7d265869d5f0f3fd5189de5fa4e21a3b002cf98e50867f61ac1f0ca20f152b61",
+          "bytes": 150628
+        },
+        {
+          "source": "book/intro-to-diatonic-modes-and-the-chromatic-scale.html",
+          "destination": "book/intro-to-diatonic-modes-and-the-chromatic-scale.html",
+          "sha256": "24bb56cfedc788299dd51642969c35b63a97b809861d53f5638a0a36bb51bf34",
+          "bytes": 55120
+        },
+        {
+          "source": "book/introduction-to-western-musical-notation.html",
+          "destination": "book/introduction-to-western-musical-notation.html",
+          "sha256": "e6a8de0e6fef1141ce75260de0c480e1d7dae14b10b600f051a27fd5deb49850",
+          "bytes": 4693
+        },
+        {
+          "source": "book/inversion.html",
+          "destination": "book/inversion.html",
+          "sha256": "ded1d5a19d4929e13b947ed81ff54f231967a8c3cb4956fd72c3978d0d8f0202",
+          "bytes": 110406
+        },
+        {
+          "source": "book/major-scales.html",
+          "destination": "book/major-scales.html",
+          "sha256": "e2343a2ae598589246828079b3b4c4f427d89c8fb04ca46aa5421d14f21eae95",
+          "bytes": 700420
+        },
+        {
+          "source": "book/minor-scales.html",
+          "destination": "book/minor-scales.html",
+          "sha256": "cc6d7a81193d6b13c6b93be32c3bf476fe94ef02f98846f3e1eb64bbfaeb2313",
+          "bytes": 762378
+        },
+        {
+          "source": "book/notating-rhythm.html",
+          "destination": "book/notating-rhythm.html",
+          "sha256": "31f6b9c9c1ed0c59f791e93c6cae6ac8063ccc3be7f6987f17d398202970b95e",
+          "bytes": 724380
+        },
+        {
+          "source": "book/notation-of-notes-clefs-and-ledger-lines.html",
+          "destination": "book/notation-of-notes-clefs-and-ledger-lines.html",
+          "sha256": "fe7fbbe1c4f672aa14cc17af57251167979fe84b93ffd93a0e8761aa47c4cc27",
+          "bytes": 691777
+        },
+        {
+          "source": "book/other-aspects-of-notation.html",
+          "destination": "book/other-aspects-of-notation.html",
+          "sha256": "c741fb4840573c15cea590000bf7c166b13764e2585d87213ba6b37d99d3c5ac",
+          "bytes": 529894
+        },
+        {
+          "source": "book/other-rhythmic-essentials.html",
+          "destination": "book/other-rhythmic-essentials.html",
+          "sha256": "6854ac31fbaa9999653026abfa126240d11aa4007a6710b72b1c18cc71bdc5fa",
+          "bytes": 147048
+        },
+        {
+          "source": "book/part-fundamentals.html",
+          "destination": "book/part-fundamentals.html",
+          "sha256": "d865b1426d513a295566e767454ea754561811cbd92cd25428261921a4d0e292",
+          "bytes": 9034
+        },
+        {
+          "source": "book/roman-numerals.html",
+          "destination": "book/roman-numerals.html",
+          "sha256": "e7cb2059fa502f9da7e972d03fec7c2e98d5c2c4219035cafc3d8fabaef948a7",
+          "bytes": 51130
+        },
+        {
+          "source": "book/seventh-chords.html",
+          "destination": "book/seventh-chords.html",
+          "sha256": "a5430204f8643ae2448f4435237b4ffe8422613458e23dae6d4cb0e35dde3b78",
+          "bytes": 30407
+        },
+        {
+          "source": "book/simple-meter-and-time-signatures.html",
+          "destination": "book/simple-meter-and-time-signatures.html",
+          "sha256": "1806ecc22fda9efcf0b8435b3d0f799f42439fde3cec3a8cde17692467d1c5ad",
+          "bytes": 315354
+        },
+        {
+          "source": "book/texture.html",
+          "destination": "book/texture.html",
+          "sha256": "511f09859838eeddf870d4e09eb8dd1d17ffe641670ad8c61f1cdf96ee2fc93d",
+          "bytes": 14657
+        },
+        {
+          "source": "book/the-basics-of-sight-singing-and-dictation.html",
+          "destination": "book/the-basics-of-sight-singing-and-dictation.html",
+          "sha256": "938c1b764459446a343ce9612be42469e6c69e1d752587142df309df09f3e508",
+          "bytes": 210351
+        },
+        {
+          "source": "book/the-keyboard-and-grand-staff.html",
+          "destination": "book/the-keyboard-and-grand-staff.html",
+          "sha256": "23e955dac79fd10283f6cfab18d6ad16a75a28f5065acba23d31a765d4e90ffd",
+          "bytes": 581380
+        },
+        {
+          "source": "book/toc.json",
+          "destination": "book/toc.json",
+          "sha256": "60fc8b9aff271777f6d5a3baa92e8601c1bf133b8bca924d1ce0d8482d9a42d6",
+          "bytes": 6502
+        },
+        {
+          "source": "book/triads.html",
+          "destination": "book/triads.html",
+          "sha256": "ce97602e2c2eb74c68700b6f6c4a9d0c8a7a9a903b9c59638e18d32c87e0b16d",
+          "bytes": 110766
         }
       ]
     }

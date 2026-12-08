@@ -30,6 +30,17 @@
               "hchord",
               "hrhythm",
               "voice",
+              "ch:intervals",
+              "ch:major-scales",
+              "ch:minor-scales",
+              "ch:triads",
+              "ch:inversion",
+              "ch:roman-numerals",
+              "ch:notating-rhythm",
+              "ch:simple-meter-and-time-signatures",
+              "ch:compound-meters-and-time-signatures",
+              "ch:the-basics-of-sight-singing-and-dictation",
+              "ch:chords-in-satb-style",
               "mixed"
             ]
           }
@@ -52,6 +63,31 @@
       "input": {
         "type": "object",
         "properties": {}
+      }
+    },
+    {
+      "name": "course.list",
+      "description": "The Course: the chapters of Open Music Theory in Tonella, in book order, each with its practice drill (ch:<slug>), item count and mastery.",
+      "scope": "read",
+      "input": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "chapter.open",
+      "description": "Show a chapter of the Course on the page, optionally at a numbered section.",
+      "scope": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "section": {
+            "type": "integer"
+          }
+        }
       }
     }
   ]
