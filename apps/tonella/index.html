@@ -84,7 +84,45 @@ footer{margin-top:18px;border-top:1px solid var(--line2);padding-top:10px;font-s
 .fine{margin:12px 0 0;font-size:11px;color:var(--ink4);line-height:1.5}
 .fine a{color:var(--ink3)}
 .err{position:sticky;top:0;z-index:9;background:var(--bad);color:#fff;font:12px var(--mono);padding:8px 16px}
-@media (max-width:560px){.row{grid-template-columns:repeat(4,1fr)}.stats{margin-left:0;width:100%}}
+.course[hidden],#drillView[hidden]{display:none}
+.course{font-size:14px}
+.resume{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font:12px var(--mono);color:var(--ink3)}
+.course>h2{font:600 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:18px 0 6px}
+.chapters{list-style:none;margin:0;padding:0;border:1px solid var(--line2);border-radius:4px;background:var(--panel)}
+.chapters li+li{border-top:1px solid var(--line)}
+.chrow{display:grid;grid-template-columns:2.4em 1fr 11em;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:9px 12px;color:var(--ink);font:inherit;cursor:pointer}
+.chrow:hover{background:var(--line)}
+.chrow .n{font:12px var(--mono);color:var(--ink4);text-align:right}
+.chrow .by{display:block;font-size:11px;color:var(--ink3);margin-top:1px}
+.meter{font:11px var(--mono);color:var(--ink3);display:grid;gap:3px}
+.bar{height:5px;border-radius:3px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.intro{margin:0 0 8px;font-size:13px;color:var(--ink2)}
+.intro summary{cursor:pointer;font:12px var(--mono);color:var(--ink3)}
+.readnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font:12px var(--mono);color:var(--ink3)}
+.book{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:18px 24px 22px;line-height:1.6;color:var(--ink)}
+.book>h2{font:600 22px/1.25 system-ui,sans-serif;margin:0 0 2px}
+.book .by{margin:0 0 14px;font-size:12px;color:var(--ink3)}
+.book h3{font:600 17px system-ui,sans-serif;margin:26px 0 6px;scroll-margin-top:12px}
+.book h4,.book h5,.book h6{font:600 14px system-ui,sans-serif;margin:18px 0 4px}
+.book p,.book li{max-width:72ch}
+.book img{max-width:100%;height:auto;background:#fff;border-radius:2px}
+.book figure{margin:12px 0}.book figcaption{font-size:12px;color:var(--ink3)}
+.book table{border-collapse:collapse;margin:10px 0;font-size:13px}.book td,.book th{border:1px solid var(--line2);padding:4px 8px;vertical-align:top}
+.book dfn{font-style:normal;font-weight:600}
+.book a{color:var(--accent)}
+.book .textbox{border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:3px;padding:2px 14px;margin:14px 0;background:var(--bg)}
+.book .textbox__title{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:8px 0 0}
+.book .example-caption-text{display:block;font-size:12px;color:var(--ink3);text-align:center}
+.book .media-attributions{margin-top:24px;font-size:11px;color:var(--ink3)}.book .media-attributions h4{font-size:12px}
+.embed,.practise{display:block;margin:10px 0;border:1px dashed var(--line2);border-radius:4px;padding:10px 12px;font:12px var(--mono);color:var(--ink3);background:var(--bg)}
+.embed iframe{display:block;width:100%;border:0;border-radius:3px;background:#fff}
+.embed .ebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.practise{border-style:solid;border-left:3px solid var(--ok)}
+.credit{margin:12px 0 0;font-size:11px;color:var(--ink4);line-height:1.5}.credit a{color:var(--ink3)}
+.practisebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0;font:12px var(--mono);color:var(--ink2)}
+.go{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:6px 12px;font:600 12px var(--mono);cursor:pointer}
+@media (max-width:560px){.chrow{grid-template-columns:2em 1fr}.chrow .meter{grid-column:2}.book{padding:12px 14px}.row{grid-template-columns:repeat(4,1fr)}.stats{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -98,6 +136,8 @@ footer{margin-top:18px;border-top:1px solid var(--line2);padding-top:10px;font-s
     <nav id="tabs" aria-label="Drill"></nav>
   </header>
   <main>
+    <section id="courseView" class="course" aria-label="Course" hidden></section>
+    <div id="drillView">
     <section class="card" aria-labelledby="prompt">
       <div class="cardhead"><span class="tag" id="tag"></span><span id="prompt">Loading notation…</span></div>
       <div id="staff" class="staff" role="img" aria-label="Notation for this question"></div>
@@ -105,6 +145,7 @@ footer{margin-top:18px;border-top:1px solid var(--line2);padding-top:10px;font-s
     </section>
     <div id="choices" class="choices"></div>
     <div class="nextrow"><span class="hint" id="hint"></span><button type="button" id="next" class="next" hidden>Next<kbd>space</kbd></button></div>
+    </div>
   </main>
   <footer>
     <div id="progress" class="progress"></div>
@@ -120,7 +161,7 @@ footer{margin-top:18px;border-top:1px solid var(--line2);padding-top:10px;font-s
         <button type="button" id="resetYes" class="quiet danger">Delete</button>
         <button type="button" id="resetNo" class="quiet">Keep</button></span>
     </div>
-    <p class="fine">Questions are generated from music rules. The drills follow <a href="https://viva.pressbooks.pub/openmusictheory/" target="_blank" rel="noopener">Open Music Theory</a> (CC BY-SA 4.0) and link to its chapters; no text from the book is copied. Progress stays on this device. Notation by <a href="https://abcjs.net" target="_blank" rel="noopener">abcjs</a> (MIT). Agents: <code>window.tonella</code>, see SPEC.md.</p>
+    <p class="fine">Questions are generated from music rules. The drills follow <a href="https://viva.pressbooks.pub/openmusictheory/" target="_blank" rel="noopener">Open Music Theory</a> (CC BY-SA 4.0). Its Part I is copied into the Course with credit and keeps that licence; the code is MIT. Progress stays on this device. Notation by <a href="https://abcjs.net" target="_blank" rel="noopener">abcjs</a> (MIT). Agents: <code>window.tonella</code>, see SPEC.md.</p>
   </footer>
 </div>
 <script src="vendor/abcjs-basic-min.js"></script>
@@ -1963,17 +2004,31 @@ const DRILL_DEFS = [
     items: ['24', '34', '44', '68'].map(m => 'hrhythm:' + m), card: ([m], ctx) => hearRhythmCard(m, ctx) },
   { id: 'voice', label: 'Voice leading', group: 'read', chapter: ['Chords in SATB Style', OMT + 'chords-in-satb-style/'],
     items: ['range', 'spacing', 'crossing', 'p8', 'p5', 'none'].map(r => 'voice:' + r), card: ([r], ctx) => voiceCard(r, ctx),
-    chapterFor: ([r]) => r[0] === 'p' ? ['First-Species Counterpoint: Intervals and Motion', OMT + 'first-species/#chapter-3764-section-4']
+    course: 'chords-in-satb-style', // parallels link to the counterpoint chapter, but the drill belongs with SATB style
+    chapterFor: ([r]) => r[0] === 'p' ? ['First-Species Counterpoint: Intervals and Motion', OMT + 'first-species-counterpoint/#chapter-3764-section-4']
       : SATB_SECTION[r] ? ['Chords in SATB Style: ' + SATB_SECTION[r][0], OMT + 'chords-in-satb-style/#chapter-13910-section-' + SATB_SECTION[r][1]] : null },
 ];
 const DEF = Object.fromEntries(DRILL_DEFS.map(d => [d.id, d]));
-const GROUPS = [['read', 'Read'], ['hear', 'Hear'], ['mixed', 'Mixed']];
-const DRILLS = [...DRILL_DEFS.map(d => d.id), 'mixed'];
+const GROUPS = [['course', 'Course'], ['read', 'Read'], ['hear', 'Hear'], ['mixed', 'Mixed']];
+// The book chapter an item belongs to in the Course: the drill's fixed chapter, or the chapter its link names.
+const slugOf = url => url.slice(OMT.length).split(/[/#]/)[0];
+const sectionOf = url => (url.match(/-section-(\d+)$/) || [])[1] || null;
+function courseSlug(id) {
+  const [drill, ...parts] = id.split(':'), def = DEF[drill];
+  return def.course || slugOf(((def.chapterFor && def.chapterFor(parts)) || def.chapter)[1]);
+}
+// Each chapter with items is a drill of its own, 'ch:<slug>', its items interleaved across drills.
+const CH_ITEMS = {};
+for (const d of DRILL_DEFS) for (const id of d.items) (CH_ITEMS[courseSlug(id)] ||= {})[d.id] = [...((CH_ITEMS[courseSlug(id)] || {})[d.id] || []), id];
+for (const k of Object.keys(CH_ITEMS)) CH_ITEMS[k] = interleave(...Object.values(CH_ITEMS[k]));
+const CHAPTER_DRILLS = Object.keys(CH_ITEMS).map(k => 'ch:' + k);
+const DRILLS = [...DRILL_DEFS.map(d => d.id), ...CHAPTER_DRILLS, 'mixed'];
 const BOX_MS = [0, 10 * 60e3, 24 * 3600e3, 4 * 24 * 3600e3, 14 * 24 * 3600e3];
 const ITEMS = Object.fromEntries(DRILL_DEFS.map(d => [d.id, d.items]));
 ITEMS.mixed = interleave(...DRILL_DEFS.map(d => d.items));
+for (const k of Object.keys(CH_ITEMS)) ITEMS['ch:' + k] = CH_ITEMS[k];
 const ALL_IDS = new Set(ITEMS.mixed);
-const groupOf = drill => (drill === 'mixed' ? 'mixed' : DEF[drill].group);
+const groupOf = drill => (drill === 'mixed' ? 'mixed' : drill.startsWith('ch:') ? 'course' : DEF[drill].group);
 
 function cardFor(id, ctx) {
   const [drill, ...parts] = id.split(':'), def = DEF[drill];
@@ -2008,6 +2063,7 @@ function validate(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return 'the top level is not an object';
   if (o.v !== 1) return 'v must be 1';
   if (!DRILLS.includes(o.drill)) return 'drill must be one of ' + DRILLS.join(', ');
+  if (o.chapter !== undefined && (typeof o.chapter !== 'string' || !/^[a-z0-9-]{1,120}$/.test(o.chapter))) return 'chapter must be a chapter slug';
   if (!o.items || typeof o.items !== 'object' || Array.isArray(o.items)) return 'items must be an object';
   for (const [id, it] of Object.entries(o.items)) {
     if (!ALL_IDS.has(id)) return `items["${id}"] is not a known item`;
@@ -2096,6 +2152,7 @@ const S = {
   store: freshStore(), loadNote: null, saveOk: true,
   place: null, saver: null, loading: true,
   card: null, answered: null, recent: [],
+  view: 'drill', book: null, bookErr: null, // the Course: which view shows, and book/toc.json once loaded
   session: { right: 0, total: 0, streak: 0, best: 0 },
   firstCardMs: null,
 };
@@ -2179,20 +2236,61 @@ function status() {
     progress,
     saving: S.loading ? 'loading' : S.saveOk ? 'ok' : 'failing',
     storage: S.place === 'local' ? 'this browser' : S.place ? 'NakliOS ' + S.place.slice(3) : 'not chosen yet',
+    view: S.view, reading: S.store.chapter || null,
     firstCardMs: S.firstCardMs,
   };
 }
 
 function setDrill(drill) {
   if (!DRILLS.includes(drill)) return fail('BAD_ARGS', `drill "${drill}" is not a drill.`, 'Use one of: ' + DRILLS.join(', '));
-  if (drill === S.store.drill && S.card) return ok({ drill, card: cardBrief(S.card), changed: false });
-  S.store.drill = drill;
+  if (drill === S.store.drill && S.card) { S.view = 'drill'; return ok({ drill, card: cardBrief(S.card), changed: false }); }
+  S.store.drill = drill; S.view = 'drill';
   persist();
   drawNext();
   return ok({ drill, card: cardBrief(S.card), changed: true });
 }
 
 function next() { drawNext(); return ok({ card: cardBrief(S.card) }); }
+
+// The Course: the imported chapters of Open Music Theory in book order (book/toc.json), each with the
+// drill items that practise it. Mastery is the share of the way to box 4 across a chapter's items.
+async function loadBook() {
+  try {
+    const r = await fetch('book/toc.json');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    S.book = await r.json();
+    S.bookIndex = new Map(S.book.parts.flatMap(p => p.chapters.map(c => [c.slug, { ...c, part: p }])));
+  } catch (e) {
+    S.bookErr = 'The Course files did not load (' + (e.message || e) + '). Open Tonella through a web server, with book/ beside index.html.';
+  }
+  onStoreChange();
+}
+function chapterProgress(slug, now = Date.now()) {
+  const ids = CH_ITEMS[slug] || [];
+  let introduced = 0, due = 0, boxes = 0;
+  for (const id of ids) { const it = S.store.items[id]; if (!it) continue; introduced++; boxes += it.box; if (it.due <= now) due++; }
+  return { drill: ids.length ? 'ch:' + slug : null, items: ids.length, introduced, due, mastery: ids.length ? Math.round(100 * boxes / (4 * ids.length)) : null };
+}
+function bookReady() {
+  if (S.book) return null;
+  return S.bookErr ? fail('NO_BOOK', S.bookErr, 'Serve the folder over http so book/toc.json loads.')
+    : fail('BUSY', 'The Course is still loading.', 'Call course again in a moment.');
+}
+function course() {
+  const wait = bookReady(); if (wait) return wait;
+  return ok({ view: S.view, reading: S.store.chapter || null,
+    parts: S.book.parts.map(p => ({ slug: p.slug, title: p.title, chapters: p.chapters.map(c => ({ slug: c.slug, title: c.title, ...chapterProgress(c.slug) })) })) });
+}
+function openChapter(slug, section) {
+  const wait = bookReady(); if (wait) return wait;
+  const c = S.bookIndex.get(slug);
+  if (!c) return fail('BAD_ARGS', `"${slug}" is not an imported chapter.`, 'Use a slug from the course tool.');
+  if (section != null && !(Number.isInteger(+section) && +section >= 1 && +section <= c.sections))
+    return fail('BAD_ARGS', `section must be a number from 1 to ${c.sections}.`, 'Leave section out to open the chapter at its start.');
+  S.view = 'chapter'; S.reading = { slug, section: section == null ? null : +section };
+  if (S.store.chapter !== slug) { S.store.chapter = slug; persist(); }
+  return ok({ slug, title: c.title, part: c.part.title, sections: c.sections, ...chapterProgress(slug) });
+}
 
 function answer(value) {
   if (!S.card) return fail('NO_CARD', 'No card is on screen.', 'Call next.');
@@ -2241,6 +2339,8 @@ const MANIFEST = [
   { name: 'next', summary: 'Draw the next card from the schedule.', params: {}, personOnly: false },
   { name: 'answer', summary: 'Grade an answer to the card on screen.', params: { choice: { type: 'string' } }, personOnly: true,
     why: "an agent answering writes to the learner's own memory record", ask: 'Ask the person to press the answer button or its key.' },
+  { name: 'course', summary: 'The Course: the chapters of Open Music Theory in Tonella, in book order, each with its practice drill (ch:<slug>), item count and mastery.', params: {}, personOnly: false },
+  { name: 'openChapter', summary: 'Show a chapter of the Course on the page, optionally at a numbered section.', params: { slug: { type: 'string' }, section: { type: 'integer' } }, personOnly: false },
   { name: 'export', summary: 'Return the stored progress record: the active drill and, per item, its box, due time and score.', params: {}, personOnly: false },
   { name: 'import', summary: 'Replace progress with a validated object.', params: { data: { type: 'object' } }, personOnly: true,
     why: "it overwrites the learner's record", ask: 'Ask the person to press Import in the page footer and choose an exported file.' },
@@ -2261,7 +2361,9 @@ window.tonella = Object.freeze({
     else if (name === 'setDrill') r = setDrill(args.drill);
     else if (name === 'next') r = next();
     else if (name === 'export') r = ok(exportData());
-    if (name === 'setDrill' || name === 'next') render(); // reads leave the page as it is
+    else if (name === 'course') r = course();
+    else if (name === 'openChapter') r = openChapter(args.slug, args.section);
+    if (['setDrill', 'next', 'openChapter'].includes(name)) render(); // reads leave the page as it is
     return clone(r);
   },
 });
@@ -2274,11 +2376,22 @@ const keysFor = c => (c.rows.length === 1 && c.rows[0].length <= 9 ? ['123456789
 
 // Navigation: a group row (Read, Hear, Mixed) and, for a group with several drills, a drill row.
 function renderNav() {
-  const cur = S.store.drill, g = groupOf(cur);
-  const groups = GROUPS.filter(([id]) => id === 'mixed' || DRILL_DEFS.some(d => d.group === id));
+  const cur = S.store.drill, g = S.view === 'drill' ? groupOf(cur) : 'course';
+  const groups = GROUPS.filter(([id]) => id === 'mixed' || id === 'course' || DRILL_DEFS.some(d => d.group === id));
   $('groups').replaceChildren(...groups.map(([id, label]) => {
     const b = el('button', null, label); b.type = 'button'; b.dataset.group = id; b.setAttribute('aria-pressed', String(id === g)); return b;
   }));
+  if (g === 'course') {
+    // Practising a chapter: a way back to its text and to the chapter list.
+    const slug = cur.startsWith('ch:') ? cur.slice(3) : null, c = slug && S.bookIndex && S.bookIndex.get(slug);
+    $('tabs').hidden = $('tabsBreak').hidden = !(S.view === 'drill' && slug);
+    if (slug) {
+      const back = el('button', null, '‹ Read “' + (c ? c.title : slug) + '”'); back.type = 'button'; back.dataset.read = slug;
+      const label = el('button', null, 'Practising this chapter'); label.type = 'button'; label.setAttribute('aria-pressed', 'true'); label.disabled = true;
+      $('tabs').replaceChildren(back, label);
+    }
+    return;
+  }
   const drills = DRILL_DEFS.filter(d => d.group === g);
   $('tabs').hidden = $('tabsBreak').hidden = drills.length < 2;
   $('tabs').replaceChildren(...drills.map(d => {
@@ -2365,18 +2478,178 @@ function renderChrome() {
   else st.append(el('b', null, String(s.right)), `/${s.total} right · ${Math.round(100 * s.right / s.total)}% · streak `, el('b', null, String(s.streak)), ` · best ${s.best}`);
   const p = status().progress, prog = $('progress');
   prog.replaceChildren();
-  const show = S.store.drill === 'mixed' ? DRILL_DEFS.map(d => d.id) : [S.store.drill];
+  const cur = S.store.drill;
+  if (cur.startsWith('ch:')) {
+    const x = chapterProgress(cur.slice(3)), c = S.bookIndex && S.bookIndex.get(cur.slice(3));
+    prog.append(el('div', null, `${(c ? c.title : cur.slice(3))}: ${x.introduced}/${x.items} introduced · ${x.due} due · ${x.mastery}% mastered`));
+  }
+  const show = cur === 'mixed' ? DRILL_DEFS.map(d => d.id) : cur.startsWith('ch:') ? [] : [cur];
   for (const d of show) {
     const x = p[d];
     prog.append(el('div', null, `${DEF[d].label.padEnd(15)} ${String(x.introduced).padStart(3)}/${x.items} introduced · ${x.due} due · boxes 0–4: ${x.boxes.join(' ')}`));
   }
   if (!S.saveOk) prog.append(el('div', 'footmsg bad', 'Progress is not being saved; Export keeps a copy.'));
   if (S.loadNote) prog.append(el('div', 'footmsg bad', S.loadNote));
-  const chap = S.card ? S.card.chapter : DRILL_DEFS[0].chapter, a = $('chapter');
-  a.href = chap[1]; a.textContent = `Read: Open Music Theory, “${chap[0]}” ↗`;
+  const chap = S.card ? S.card.chapter : DRILL_DEFS[0].chapter, a = $('chapter'), inBook = S.bookIndex && S.bookIndex.get(slugOf(chap[1]));
+  a.href = chap[1]; a.dataset.slug = inBook ? inBook.slug : ''; a.dataset.anchor = inBook ? 'x-section-' + (sectionOf(chap[1]) || '') : '';
+  a.target = inBook ? '' : '_blank';
+  a.textContent = inBook ? `Read: “${chap[0]}” in the Course` : `Read: Open Music Theory, “${chap[0]}” ↗`;
+  a.hidden = S.view !== 'drill'; // the Course view carries its own credit and links
+}
+
+// ---- The Course view: the chapter list, or one chapter to read.
+const EMBED_PREF = 'tonella.embeds'; // a display choice of this browser, not part of the progress record
+const embedsAlways = () => { try { return localStorage.getItem(EMBED_PREF) === '1'; } catch (_) { return false; } };
+const names = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]);
+const chapterHtml = new Map();
+const getChapter = slug => {
+  if (!chapterHtml.has(slug)) chapterHtml.set(slug, fetch('book/' + slug + '.html').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .catch(e => { chapterHtml.delete(slug); throw e; }));
+  return chapterHtml.get(slug);
+};
+const button = (label, cls, fn) => { const b = el('button', cls || 'quiet', label); b.type = 'button'; b.addEventListener('click', fn); return b; };
+const ext = (label, href) => { const a = el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+let courseDrawn = null;
+
+function creditLine(c) {
+  const p = el('p', 'credit');
+  if (c) p.append(`“${c.title}” by ${names(c.authors) || 'the Open Music Theory authors'}, from `);
+  else p.append('Chapter text from ');
+  p.append(ext('Open Music Theory', S.book.source), ' by Mark Gotham, Kyle Gullings, Chelsey Hamm, Bryn Hughes, Brian Jarvis, Megan Lavengood and John Peterson, edited by Erin K. Maher, licensed ',
+    ext('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'), '. Adapted for Tonella: layout changed, exercises replaced by drills, embedded media loaded on request, NonCommercial images left out; book/LICENSE.md lists every change.');
+  if (c) p.append(' ', ext('Original chapter ↗', c.url));
+  return p;
+}
+
+function renderCourse() {
+  const v = $('courseView');
+  if (S.bookErr) { courseDrawn = null; v.replaceChildren(el('p', 'footmsg bad', S.bookErr)); return; }
+  if (!S.book) { courseDrawn = null; v.replaceChildren(el('p', 'hint', 'Loading the Course…')); return; }
+  if (S.view === 'chapter') { renderChapter(); return; }
+  courseDrawn = null;
+  const now = Date.now(), all = S.book.parts.flatMap(p => p.chapters), resume = el('div', 'resume');
+  const last = S.store.chapter && S.bookIndex.get(S.store.chapter);
+  if (last) resume.append('Continue reading', button(last.title, 'quiet', () => uiOpenChapter(last.slug)));
+  const up = all.find(c => { const p = chapterProgress(c.slug, now); return p.items && (p.due > 0 || p.introduced < p.items); });
+  if (up) resume.append('Practise next', button(up.title, 'quiet', () => uiDrill('ch:' + up.slug)));
+  const blocks = [resume];
+  for (const part of S.book.parts) {
+    const intro = el('details', 'intro');
+    intro.append(el('summary', null, 'About this part'));
+    const body = el('div');
+    intro.append(body);
+    intro.addEventListener('toggle', () => {
+      if (!intro.open || body.dataset.loaded) return;
+      body.dataset.loaded = '1'; body.textContent = 'Loading…';
+      getChapter('part-' + part.slug).then(h => { body.innerHTML = h; }, e => { body.textContent = 'Could not load: ' + (e.message || e); });
+    });
+    const ol = el('ol', 'chapters');
+    part.chapters.forEach((c, i) => {
+      const pr = chapterProgress(c.slug, now), b = el('button', 'chrow'), t = el('span'), m = el('span', 'meter');
+      b.type = 'button'; b.dataset.read = c.slug;
+      t.append(c.title, el('span', 'by', names(c.authors)));
+      if (pr.items) {
+        const bar = el('span', 'bar'), f = el('i'); f.style.width = pr.mastery + '%'; bar.append(f);
+        m.append(bar, `${pr.mastery}% · ${pr.introduced}/${pr.items} items${pr.due ? ` · ${pr.due} due` : ''}`);
+      } else m.append('reading only');
+      b.append(el('span', 'n', String(i + 1)), t, m);
+      const li = el('li'); li.append(b); ol.append(li);
+    });
+    blocks.push(el('h2', null, part.title), intro, ol);
+  }
+  blocks.push(el('p', 'credit', 'The rest of the book (counterpoint, harmony, form, jazz, popular music and later parts) is not in Tonella yet.'), creditLine(null));
+  v.replaceChildren(...blocks);
+}
+
+function renderChapter() {
+  const v = $('courseView'), { slug } = S.reading, c = S.bookIndex.get(slug);
+  if (courseDrawn !== slug) {
+    courseDrawn = slug;
+    const all = S.book.parts.flatMap(p => p.chapters), i = all.findIndex(x => x.slug === slug);
+    const nav = el('div', 'readnav');
+    nav.setAttribute('role', 'navigation'); nav.setAttribute('aria-label', 'Chapter');
+    nav.append(button('‹ Course', 'quiet', () => { S.view = 'course'; render(); window.scrollTo(0, 0); }),
+      `${c.part.title} · ${i + 1} of ${all.length}`, el('span', 'spacer'));
+    if (all[i - 1]) nav.append(button('‹ ' + all[i - 1].title, 'quiet', () => uiOpenChapter(all[i - 1].slug)));
+    if (all[i + 1]) nav.append(button(all[i + 1].title + ' ›', 'quiet', () => uiOpenChapter(all[i + 1].slug)));
+    const pref = el('label', 'hint'), box = el('input');
+    box.type = 'checkbox'; box.checked = embedsAlways();
+    box.addEventListener('change', () => {
+      try { localStorage.setItem(EMBED_PREF, box.checked ? '1' : '0'); } catch (_) { /* storage unavailable */ }
+      if (box.checked) v.querySelectorAll('.embed').forEach(e => e.load && e.load());
+    });
+    pref.append(box, ' Always show examples (they load from MuseScore, YouTube, Spotify or the book)');
+    const art = el('article', 'book'), body = el('div', null, 'Loading the chapter…');
+    art.append(el('h2', null, c.title), el('p', 'by', 'By ' + (names(c.authors) || 'the Open Music Theory authors')), body);
+    const bar = el('div', 'practisebar'); bar.id = 'practisebar';
+    v.replaceChildren(nav, pref, art, bar, creditLine(c));
+    window.scrollTo(0, 0);
+    getChapter(slug).then(h => {
+      if (courseDrawn !== slug) return;
+      body.innerHTML = h;
+      hydrate(body, slug);
+      scrollToReading();
+    }, e => { body.textContent = 'The chapter did not load: ' + (e.message || e); });
+  } else scrollToReading();
+  const pr = chapterProgress(slug), bar = $('practisebar');
+  bar.replaceChildren();
+  if (pr.items) bar.append(`Practise this chapter: ${pr.items} items, ${pr.mastery}% mastered`, button('Practise', 'go', () => uiDrill('ch:' + slug)));
+  else bar.append('Tonella has no drill for this chapter yet.');
+}
+
+function scrollToReading() {
+  const r = S.reading; if (!r || (!r.section && !r.anchor)) return;
+  const t = r.section ? document.getElementById('section-' + r.section) : document.getElementById(r.anchor);
+  if (t) { t.scrollIntoView({ block: 'start' }); r.section = r.anchor = null; }
+}
+
+const EMBED_LABEL = { score: 'Notation example', video: 'Video', audio: 'Recording', page: 'Embedded page', image: 'Image' };
+const EMBED_HEIGHT = { score: 320, video: 360, audio: 152, page: 420 };
+function hydrate(body, slug) {
+  for (const e of body.querySelectorAll('.embed')) {
+    const { kind, site, src, title } = e.dataset, ebar = el('span', 'ebar');
+    const what = kind === 'image'
+      ? 'An image the book licenses for noncommercial use only (or without a licence record), so Tonella does not copy it.'
+      : `${EMBED_LABEL[kind] || 'Media'} from ${site}${title ? `: ${title}` : ''}.`;
+    e.load = () => {
+      if (e.dataset.loaded) return; e.dataset.loaded = '1';
+      let m;
+      if (kind === 'image') { m = el('img'); m.src = src; m.alt = title || ''; m.referrerPolicy = 'no-referrer'; }
+      else if (kind === 'audio' && site === 'the book') { m = el('audio'); m.controls = true; m.src = src; }
+      else { m = el('iframe'); m.src = src; m.loading = 'lazy'; m.height = EMBED_HEIGHT[kind] || 320; m.title = title || what; m.allow = 'autoplay; encrypted-media'; } // MuseScore refuses a frame that sends no referrer
+      e.replaceChildren(m);
+    };
+    ebar.append(what, button(kind === 'image' ? 'Show it from the book' : 'Show here', 'quiet', e.load));
+    e.replaceChildren(ebar);
+    if (embedsAlways()) e.load();
+  }
+  const pr = chapterProgress(slug);
+  for (const q of body.querySelectorAll('.practise')) {
+    const t = q.dataset.title ? `“${q.dataset.title}”` : 'an exercise';
+    if (pr.items) q.append(`The book has ${t} here. Tonella practises this chapter with ${pr.items} questions.`, ' ', button('Practise', 'go', () => uiDrill('ch:' + slug)));
+    else q.append(`The book has an interactive exercise here (${t}); Tonella has no drill for this chapter yet.`);
+  }
+  for (const a of body.querySelectorAll('a[data-chapter]')) {
+    if (!S.bookIndex.has(a.dataset.chapter)) continue;
+    a.removeAttribute('target');
+    a.addEventListener('click', ev => { ev.preventDefault(); uiOpenChapter(a.dataset.chapter, a.dataset.anchor); });
+  }
+}
+
+function uiOpenChapter(slug, anchor) {
+  clearTimeout(advanceTimer);
+  const sec = anchor && (anchor.match(/-section-(\d+)$/) || [])[1];
+  const r = openChapter(slug, sec ? +sec : undefined);
+  if (!r.ok) { footMsg(r.message, 'bad'); return; }
+  if (anchor && !sec) S.reading.anchor = anchor;
+  courseDrawn = courseDrawn === slug && (sec || anchor) ? slug : null;
+  render();
 }
 
 function render() {
+  $('drillView').hidden = S.view !== 'drill';
+  $('courseView').hidden = S.view === 'drill';
+  if (S.view !== 'drill') renderCourse(); else courseDrawn = null;
   if (S.card && S.card !== drawnCard) renderCard();
   if (S.answered && !$('choices').querySelector('.choice:disabled')) renderAnswered();
   renderChrome();
@@ -2398,10 +2671,17 @@ function uiDrill(d) {
   clearTimeout(advanceTimer);
   setDrill(d); lastInGroup[groupOf(d)] = d; render();
 }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); uiDrill(b && b.dataset.drill); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.read) uiOpenChapter(b.dataset.read); else uiDrill(b && b.dataset.drill); });
+$('courseView').addEventListener('click', e => { const b = e.target.closest('button.chrow'); if (b) uiOpenChapter(b.dataset.read); });
+$('chapter').addEventListener('click', e => {
+  const a = e.currentTarget; if (!a.dataset.slug) return;
+  e.preventDefault(); uiOpenChapter(a.dataset.slug, a.dataset.anchor.endsWith('-') ? undefined : a.dataset.anchor);
+});
 $('groups').addEventListener('click', e => {
   const b = e.target.closest('button'), g = b && b.dataset.group;
-  if (!g || g === groupOf(S.store.drill)) return;
+  if (!g) return;
+  if (g === 'course') { if (S.view !== 'course') { clearTimeout(advanceTimer); S.view = 'course'; render(); window.scrollTo(0, 0); } return; }
+  if (g === groupOf(S.store.drill)) { if (S.view !== 'drill') { S.view = 'drill'; render(); } return; }
   uiDrill(g === 'mixed' ? 'mixed' : lastInGroup[g] || DRILL_DEFS.find(d => d.group === g).id);
 });
 $('next').addEventListener('click', uiNext);
@@ -2413,6 +2693,7 @@ function uiPlay() { unlockSound(); if (S.card && S.card.hear) Sound.play(S.card.
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'INPUT') return;
   unlockSound();
+  if (S.view !== 'drill') return; // reading: keys scroll and follow links as usual
   if (e.key === 'p' && S.card && S.card.hear) { e.preventDefault(); uiPlay(); return; }
   if (S.answered && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); uiNext(); return; }
   if (S.answered) return;
@@ -2451,6 +2732,7 @@ $('resetYes').addEventListener('click', () => {
 // window.tonella tool; answer, import and reset stay the person's and are not on the rail.
 const RAIL = [
   ['drill.status', 'status'], ['drill.set', 'setDrill'], ['card.next', 'next'], ['progress.export', 'export'],
+  ['course.list', 'course'], ['chapter.open', 'openChapter'],
 ];
 function hostTheme(t) {
   const c = t && t.colors;
@@ -2468,12 +2750,13 @@ function hostTheme(t) {
 }
 
 onStoreChange = render;
+loadBook();
 if (N) {
   N.theme.onChange(hostTheme);
   const rail = RAIL.map(([name, tool]) => {
     const t = MANIFEST.find(x => x.name === tool);
     return {
-      name, description: t.summary, scope: name.endsWith('status') || name.endsWith('export') ? 'read' : 'write',
+      name, description: t.summary, scope: /\.(status|export|list)$/.test(name) ? 'read' : 'write',
       input: { type: 'object', properties: t.params },
       handler: args => { const r = window.tonella.call(tool, args || {}); if (!r.ok) throw new Error(`${r.code}: ${r.message} ${r.remedy}`); return r.result; },
     };

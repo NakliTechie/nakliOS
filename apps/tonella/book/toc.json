@@ -1,0 +1,240 @@
+{
+ "source": "https://viva.pressbooks.pub/openmusictheory/",
+ "imported": "2026-12-08",
+ "parts": [
+  {
+   "slug": "fundamentals",
+   "title": "I. Fundamentals",
+   "url": "https://viva.pressbooks.pub/openmusictheory/part/fundamentals/",
+   "chapters": [
+    {
+     "slug": "introduction-to-western-musical-notation",
+     "title": "Introduction to Western Musical Notation",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/introduction-to-western-musical-notation/",
+     "sections": 0
+    },
+    {
+     "slug": "notation-of-notes-clefs-and-ledger-lines",
+     "title": "Notation of Notes, Clefs, and Ledger Lines",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/notation-of-notes-clefs-and-ledger-lines/",
+     "sections": 8
+    },
+    {
+     "slug": "clefs",
+     "title": "Reading Clefs",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/clefs/",
+     "sections": 8
+    },
+    {
+     "slug": "the-keyboard-and-grand-staff",
+     "title": "The Keyboard and the Grand Staff",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/the-keyboard-and-grand-staff/",
+     "sections": 5
+    },
+    {
+     "slug": "half-and-whole-steps",
+     "title": "Half Steps, Whole Steps, and Accidentals",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/half-and-whole-steps/",
+     "sections": 4
+    },
+    {
+     "slug": "aspn",
+     "title": "American Standard Pitch Notation (ASPN)",
+     "authors": [
+      "Chelsey Hamm",
+      "Bryn Hughes"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/aspn/",
+     "sections": 4
+    },
+    {
+     "slug": "other-aspects-of-notation",
+     "title": "Other Aspects of Notation",
+     "authors": [
+      "Mark Gotham",
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/other-aspects-of-notation/",
+     "sections": 5
+    },
+    {
+     "slug": "texture",
+     "title": "Texture",
+     "authors": [
+      "Samuel Brady",
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/texture/",
+     "sections": 4
+    },
+    {
+     "slug": "notating-rhythm",
+     "title": "Notating Rhythm",
+     "authors": [
+      "Mark Gotham",
+      "Chelsey Hamm",
+      "Bryn Hughes"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/notating-rhythm/",
+     "sections": 3
+    },
+    {
+     "slug": "simple-meter-and-time-signatures",
+     "title": "Simple Meter and Time Signatures",
+     "authors": [
+      "Mark Gotham",
+      "Chelsey Hamm",
+      "Kris Shaffer"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/simple-meter-and-time-signatures/",
+     "sections": 8
+    },
+    {
+     "slug": "compound-meters-and-time-signatures",
+     "title": "Compound Meter and Time Signatures",
+     "authors": [
+      "Mark Gotham",
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/compound-meters-and-time-signatures/",
+     "sections": 5
+    },
+    {
+     "slug": "other-rhythmic-essentials",
+     "title": "Other Rhythmic Essentials",
+     "authors": [
+      "Mark Gotham",
+      "Chelsey Hamm",
+      "Bryn Hughes"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/other-rhythmic-essentials/",
+     "sections": 3
+    },
+    {
+     "slug": "major-scales",
+     "title": "Major Scales, Scale Degrees, and Key Signatures",
+     "authors": [
+      "Chelsey Hamm",
+      "Bryn Hughes"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/major-scales/",
+     "sections": 5
+    },
+    {
+     "slug": "minor-scales",
+     "title": "Minor Scales, Scale Degrees, and Key Signatures",
+     "authors": [
+      "Chelsey Hamm",
+      "Bryn Hughes"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/minor-scales/",
+     "sections": 9
+    },
+    {
+     "slug": "intro-to-diatonic-modes-and-the-chromatic-scale",
+     "title": "Introduction to Diatonic Modes and the Chromatic Scale",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-diatonic-modes-and-the-chromatic-scale/",
+     "sections": 3
+    },
+    {
+     "slug": "the-basics-of-sight-singing-and-dictation",
+     "title": "The Basics of Sight-Singing and Dictation",
+     "authors": [
+      "Samuel Brady",
+      "Chelsey Hamm",
+      "Kris Shaffer"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/the-basics-of-sight-singing-and-dictation/",
+     "sections": 3
+    },
+    {
+     "slug": "intervals",
+     "title": "Intervals",
+     "authors": [
+      "Chelsey Hamm",
+      "Bryn Hughes"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/intervals/",
+     "sections": 10
+    },
+    {
+     "slug": "triads",
+     "title": "Triads",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/triads/",
+     "sections": 6
+    },
+    {
+     "slug": "seventh-chords",
+     "title": "Seventh Chords",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/seventh-chords/",
+     "sections": 6
+    },
+    {
+     "slug": "inversion",
+     "title": "Inversion",
+     "authors": [
+      "Samuel Brady",
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/inversion/",
+     "sections": 6
+    },
+    {
+     "slug": "roman-numerals",
+     "title": "Roman Numerals",
+     "authors": [
+      "Samuel Brady",
+      "Chelsey Hamm",
+      "Megan Lavengood",
+      "Kris Shaffer"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/roman-numerals/",
+     "sections": 3
+    },
+    {
+     "slug": "figured-bass",
+     "title": "Figured Bass and Roman Numerals with Figures",
+     "authors": [
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/figured-bass/",
+     "sections": 4
+    },
+    {
+     "slug": "chords-in-satb-style",
+     "title": "Chords in SATB style",
+     "authors": [
+      "Samuel Brady",
+      "Chelsey Hamm"
+     ],
+     "url": "https://viva.pressbooks.pub/openmusictheory/chapter/chords-in-satb-style/",
+     "sections": 6
+    }
+   ]
+  }
+ ]
+}
