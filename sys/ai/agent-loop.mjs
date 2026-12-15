@@ -905,8 +905,13 @@ export async function runAgentLoop({
       return { messages: convo, steps: step + 1, stop: 'done', verified: true, text: lastText };
     }
     // D1: the streak — stop, as its own recorded stop, so the owner (or the supervisor's re-plan)
-    // looks before anything else lands on a model of the workspace that has now been shown wrong
+    // looks before anything else lands on a model of the workspace that has now been shown wrong.
+    // Run the once-per-run finishCheck first so scratch files created before the streak are caught.
     if (expectMissStreak > 0 && expectStreak >= expectMissStreak) {
+      if (await checkFinish(step)) {
+        expectStreak = 0;
+        continue;
+      }
       onEvent({ type: 'done', reason: 'expect-misses', step });
       return { messages: convo, steps: step + 1, stop: 'expect-misses', reason: `${expectStreak} predictions in a row missed — the model of this workspace is wrong; stopped before more edits land on it`, text: lastText, expectMisses: { total: expectMisses, streak: expectStreak } };
     }
