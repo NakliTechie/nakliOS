@@ -26,6 +26,7 @@
 
 import { inspectShellArguments } from './permission-rules.mjs';
 import { normalizePath } from '../rig/cli/io.mjs';
+import { checkArgumentProvenance } from './provenance.mjs';
 
 export const RISK = Object.freeze(['low', 'medium', 'high', 'critical']);
 export const AUTHORIZATION = Object.freeze(['unknown', 'low', 'medium', 'high']);
@@ -228,6 +229,19 @@ export function decideAction({ id = null, risk = 'low', authorization = 'unknown
 /** The whole gate for one planned action. This is the only entry point a caller needs. */
 export function gateAction(toolName, args, messages, opts = {}) {
   const { id, risk, why, topic, ask } = classifyAction(toolName, args, opts);
+  if (risk !== 'critical' && opts && (opts.provenance || opts.taintCheck)) {
+    const prov = checkArgumentProvenance(toolName, args, { provenance: opts.provenance, messages });
+    if (prov.tainted) {
+      return decideAction({
+        id: id || 'untrusted-provenance',
+        risk: 'high',
+        authorization: 'low',
+        why: why || 'uses arguments derived from untrusted context',
+        evidence: prov.reason,
+        ask: ask || 'authorize this target explicitly',
+      });
+    }
+  }
   // Only ask about the owner's words when there is something to ask about. A `low` action is
   // allowed regardless, and scanning the transcript for it would be pure cost.
   if (risk === 'low') return decideAction({ id, risk, why });

@@ -14,6 +14,7 @@
 // would make deny rules worthless.
 
 import { inspectShell, describeInvocation, commandMatches } from '../rig/cli/language-inspect.mjs';
+import { evaluateHardPolicy } from './hard-policy.mjs';
 
 const SHELL_CONTEXT = Symbol('trusted shell permission context');
 export function withShellContext(args, context) { return { ...args, [SHELL_CONTEXT]: context }; }
@@ -176,7 +177,13 @@ export function decideByRules(cfg, toolName, args) {
  * override the action gate's `critical` tier, the handful of things that cannot be undone.
  * Everything else it waves through.
  */
-export function applyMode(mode, toolName, args, { gateVerdict = null } = {}) {
+export function applyMode(mode, toolName, args, { gateVerdict = null, hardPolicy = null, provider = null, mcpServer = null, host = null } = {}) {
+  if (hardPolicy) {
+    const hp = evaluateHardPolicy(hardPolicy, { tool: toolName, args, provider, mcpServer, host });
+    if (!hp.allowed) {
+      return { decision: 'deny', hardPolicy: true, domain: hp.domain, why: hp.reason };
+    }
+  }
   const m = MODES.includes(mode) ? mode : 'default';
   if (m === 'bypass') {
     if (gateVerdict && gateVerdict.outcome === 'deny' && gateVerdict.liftable === false) {
