@@ -199,14 +199,14 @@
     "status": "ok",
     "errors": 0,
     "warnings": [
-      "[.WebGL-0x10c0058de00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "[.WebGL-0x10c0058de00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "[.WebGL-0x10c0058de00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-      "[.WebGL-0x10c0058de00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "[.WebGL-0x11c00e32e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x11c00e32e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x11c00e32e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x11c00e32e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     ],
     "pixels": {
-      "colored": 12203,
-      "total": 1114560
+      "colored": 11556,
+      "total": 1092960
     }
   },
   {
@@ -218,8 +218,8 @@
     "errors": 0,
     "warnings": [],
     "pixels": {
-      "colored": 59586,
-      "total": 1114560
+      "colored": 55638,
+      "total": 1092960
     }
   },
   {
@@ -231,8 +231,8 @@
     "errors": 0,
     "warnings": [],
     "pixels": {
-      "colored": 128653,
-      "total": 1114560
+      "colored": 120821,
+      "total": 1092960
     }
   },
   {
@@ -370,7 +370,7 @@
     "errors": 1,
     "warnings": [
       "LazyFiles on gzip forces download of the whole file when length is accessed",
-      "Warning message: \nURL http://127.0.0.1:53377/webr-repo/bin/emscripten/contrib/4.6/PACKAGES.rds: Download failed. See the Javascript console for further information"
+      "Warning message: \nURL http://127.0.0.1:57802/webr-repo/bin/emscripten/contrib/4.6/PACKAGES.rds: Download failed. See the Javascript console for further information"
     ]
   }
 ]
