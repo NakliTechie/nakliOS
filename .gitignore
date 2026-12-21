@@ -32,6 +32,8 @@ plan/
 !tools/naklios-door/
 !tools/naklios-door/*
 tools/naklios-door/naklios-door
+!tools/spannercg-bridge/
+!tools/spannercg-bridge/*
 !scripts/
 !scripts/*
 !scripts/dish/
