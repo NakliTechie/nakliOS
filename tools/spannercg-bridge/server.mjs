@@ -47,60 +47,100 @@ export function probeTcp(host = DEFAULT_OMNI_HOST, port = DEFAULT_OMNI_PORT, tim
 }
 
 /**
- * Default SpannerCG CLI adapter: invokes `@google-cloud/spannercg` in local Omni mode
- * (`SPANNER_EMULATOR_HOST=127.0.0.1:15000`) with strict argv (no shell interpolation).
+ * Build exact argv invocations for `@google-cloud/spannercg` CLI.
+ * Verified against `@google-cloud/spannercg` `--help`:
+ *   - explore:      `explore <query> [--repo <name>] [--max-files <n>] --no-daemon`
+ *   - source:       `node <symbol> [--repo <name>] [--file <file>]`
+ *   - call-paths:   `callers|callees <symbol> --json [--repo <name>] [--limit <n>]`
+ *   - blast-radius: `impact <symbol> --json [--repo <name>] [--depth <1..10>]`
+ */
+export function buildCliInvocations(operation, payload = {}, baseArgs = ['-y', '@google-cloud/spannercg']) {
+  switch (operation) {
+    case 'explore': {
+      const args = [...baseArgs, 'explore', String(payload.query || '').trim(), '--no-daemon'];
+      if (payload.repo) args.push('--repo', String(payload.repo));
+      if (payload.limit) args.push('--max-files', String(payload.limit));
+      return [{ key: 'explore', args }];
+    }
+    case 'source': {
+      const args = [...baseArgs, 'node', String(payload.symbol || '').trim()];
+      if (payload.repo) args.push('--repo', String(payload.repo));
+      if (payload.file) args.push('--file', String(payload.file));
+      return [{ key: 'source', args }];
+    }
+    case 'call-paths': {
+      const symbol = String(payload.symbol || '').trim();
+      const direction = String(payload.direction || 'callers');
+      const subcommands = direction === 'both'
+        ? ['callers', 'callees']
+        : [direction === 'callees' ? 'callees' : 'callers'];
+      return subcommands.map((sub) => {
+        const args = [...baseArgs, sub, symbol, '--json'];
+        if (payload.repo) args.push('--repo', String(payload.repo));
+        if (payload.limit) args.push('--limit', String(payload.limit));
+        return { key: sub, args };
+      });
+    }
+    case 'blast-radius': {
+      const args = [...baseArgs, 'impact', String(payload.symbol || '').trim(), '--json'];
+      if (payload.repo) args.push('--repo', String(payload.repo));
+      if (payload.maxDepth) {
+        const depth = Math.max(1, Math.min(10, Number(payload.maxDepth) || 2));
+        args.push('--depth', String(depth));
+      }
+      return [{ key: 'impact', args }];
+    }
+    default:
+      throw new Error(`Unsupported SpannerCG operation "${operation}"`);
+  }
+}
+
+/**
+ * Default SpannerCG CLI adapter: invokes `@google-cloud/spannercg` using its
+ * configured local Spanner Omni backend (`~/.config/spannercg/config.json`,
+ * `127.0.0.1:15000`) with strict argv (no shell interpolation).
  */
 export function createCliRunner({
   bin = 'npx',
   baseArgs = ['-y', '@google-cloud/spannercg'],
-  omniHost = DEFAULT_OMNI_HOST,
-  omniPort = DEFAULT_OMNI_PORT,
-  timeoutMs = 20000,
+  timeoutMs = 30000,
 } = {}) {
   const env = {
     ...process.env,
-    SPANNERCG_BACKEND: 'omni',
-    SPANNER_OMNI_HOST: `${omniHost}:${omniPort}`,
-    SPANNER_EMULATOR_HOST: `${omniHost}:${omniPort}`,
+    NO_COLOR: '1',
+    SPANNERCG_NO_UPDATE_CHECK: '1',
+  };
+  // SPANNER_EMULATOR_HOST interferes with Spanner Omni's gRPC registry path.
+  delete env.SPANNER_EMULATOR_HOST;
+
+  const parseOut = (stdout) => {
+    const trimmed = String(stdout || '').trim();
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return { raw: trimmed };
+    }
   };
 
   return async (operation, payload = {}) => {
-    let args;
-    switch (operation) {
-      case 'explore':
-        args = [...baseArgs, 'explore', '--json', '--query', String(payload.query || '')];
-        if (payload.repo) args.push('--repo', String(payload.repo));
-        if (payload.language) args.push('--language', String(payload.language));
-        if (payload.limit) args.push('--limit', String(payload.limit));
-        break;
-      case 'source':
-        args = [...baseArgs, 'source', '--json', '--symbol', String(payload.symbol || '')];
-        if (payload.repo) args.push('--repo', String(payload.repo));
-        if (payload.file) args.push('--file', String(payload.file));
-        break;
-      case 'call-paths':
-        args = [...baseArgs, 'call-paths', '--json', '--symbol', String(payload.symbol || '')];
-        if (payload.target) args.push('--target', String(payload.target));
-        if (payload.direction) args.push('--direction', String(payload.direction));
-        if (payload.maxDepth) args.push('--max-depth', String(payload.maxDepth));
-        if (payload.repo) args.push('--repo', String(payload.repo));
-        break;
-      case 'blast-radius':
-        args = [...baseArgs, 'blast-radius', '--json', '--symbol', String(payload.symbol || '')];
-        if (payload.repo) args.push('--repo', String(payload.repo));
-        if (payload.maxDepth) args.push('--max-depth', String(payload.maxDepth));
-        if (payload.includeTests) args.push('--include-tests');
-        break;
-      default:
-        throw new Error(`Unsupported SpannerCG operation "${operation}"`);
+    const invocations = buildCliInvocations(operation, payload, baseArgs);
+    if (invocations.length === 1) {
+      const { stdout } = await execFileAsync(bin, invocations[0].args, {
+        env,
+        timeout: timeoutMs,
+        maxBuffer: 2 * 1024 * 1024,
+      });
+      return parseOut(stdout);
     }
-
-    const { stdout } = await execFileAsync(bin, args, { env, timeout: timeoutMs, maxBuffer: 2 * 1024 * 1024 });
-    try {
-      return JSON.parse(stdout);
-    } catch {
-      return { raw: stdout.trim() };
-    }
+    const results = await Promise.all(invocations.map(async ({ key, args }) => {
+      const { stdout } = await execFileAsync(bin, args, {
+        env,
+        timeout: timeoutMs,
+        maxBuffer: 2 * 1024 * 1024,
+      });
+      return [key, parseOut(stdout)];
+    }));
+    return Object.fromEntries(results);
   };
 }
 

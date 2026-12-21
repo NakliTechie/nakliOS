@@ -83,14 +83,15 @@ export const SPANNERCG_COMMANDS = Object.freeze([
 
 /**
  * Register SpannerCG commands on the NakliOS common rail via
- * `naklios.experimental_commands.register(defs, handler)`.
+ * `naklios.experimental_commands.register(list)`, where each command entry
+ * carries its own `handler(input)` matching the NakliOS host SDK contract.
  */
 export function registerSpannerCGCommands(naklios, client = createSpannerCGClient()) {
   if (!naklios?.experimental_commands || typeof naklios.experimental_commands.register !== 'function') {
     throw new Error('naklios.experimental_commands.register is required to register SpannerCG commands.');
   }
 
-  const handler = async (name, input = {}) => {
+  const dispatch = async (name, input = {}) => {
     switch (name) {
       case 'codegraph.explore':
         return client.explore(input);
@@ -105,7 +106,12 @@ export function registerSpannerCGCommands(naklios, client = createSpannerCGClien
     }
   };
 
-  return naklios.experimental_commands.register(SPANNERCG_COMMANDS, handler);
+  const list = SPANNERCG_COMMANDS.map((cmd) => ({
+    ...cmd,
+    handler: (input = {}) => dispatch(cmd.name, input),
+  }));
+
+  return naklios.experimental_commands.register(list);
 }
 
 /** OpenAI-style tool definitions for Anvil agents. */
