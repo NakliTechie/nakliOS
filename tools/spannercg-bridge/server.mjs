@@ -173,6 +173,7 @@ function sendJson(res, statusCode, payload, origin) {
   const headers = { 'Content-Type': 'application/json; charset=utf-8' };
   if (origin) {
     headers['Access-Control-Allow-Origin'] = origin;
+    headers['Access-Control-Allow-Private-Network'] = 'true';
     headers['Vary'] = 'Origin';
   }
   res.writeHead(statusCode, headers);
@@ -204,6 +205,7 @@ export function createSpannerCGBridgeServer({
         'Access-Control-Allow-Origin': origin || 'https://naklios.dev',
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Private-Network': 'true',
         'Vary': 'Origin',
       });
       res.end();

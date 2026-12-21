@@ -43,6 +43,7 @@ import { createChecksumCommands } from './cmds/checksums.mjs';
 import { createRuntimeCommands } from './cmds/runtime.mjs';
 import { createArchiveCommands } from './cmds/archives.mjs';
 import { createDataCommands } from './cmds/data.mjs';
+import { createCodegraphCommands } from './cmds/codegraph.mjs';
 import { createUnsupportedCommands } from './cmds/unsupported.mjs';
 import { isByteStream, ownByteStream, closeByteStream, collectByteStream, createStreamingHead } from './cmds/streams.mjs';
 import { createPatch } from '../fileops/patch.mjs';
@@ -373,7 +374,8 @@ export function createShell({ registry, face, cwd = '', kiln = null, kilnIsolate
       cwd: () => state.cwd, hasDeadline: () => execution.hasDeadline,
       authorize: (name, input) => execution.authorize(name, input) }),
     createRuntimeCommands(io, { signal: commandSignal, environment: commandEnvironment,
-      runWithTimeout: (milliseconds, argv, stdin) => execution.withTimeout(milliseconds, () => io.run(argv, stdin)) }));
+      runWithTimeout: (milliseconds, argv, stdin) => execution.withTimeout(milliseconds, () => io.run(argv, stdin)) }),
+    createCodegraphCommands(io));
   Object.assign(builtins, {
     egrep: (argv, stdin) => io.run(['grep', '-E', ...argv], stdin),
     fgrep: (argv, stdin) => io.run(['grep', '-F', ...argv], stdin),

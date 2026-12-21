@@ -510,6 +510,7 @@
   import { runAppCommand, runRailScriptTool } from '../../sys/ai/app-command-tool.mjs';
   import { createSpannerCGClient } from '../../sys/ai/spannercg-client.mjs';
   import { registerSpannerCGCommands, spannerCGTools, createSpannerCGToolExecutor } from '../../sys/ai/spannercg-commands.mjs';
+  import { loadOrIndexWorkspace, createNativeCodeGraphClient } from '../../sys/codegraph/index.mjs';
   import { systemPrompt as assembledSystemPrompt, systemMessage, gateNote as assembledGateNote, runToolset, runReadiness, isSimpleAsk, synthesizeTool, driveRun, RUN_BUDGET, loadHooks, preHookReply, postHookNotes, contextMessage } from '../../sys/ai/run-assembly.mjs';
   import { gateAction, gateEvent, actionClasses, guardCriticalShellInvocation } from '../../sys/ai/action-gate.mjs';
   import { applyPolicy, grant as policyGrant, revoke as policyRevoke, policyRows, normalisePolicy, POLICY_HINT } from '../../sys/ai/action-policy.mjs';
@@ -562,15 +563,31 @@
       return fromStorage || '';
     }catch(_){ return ''; }
   }
-  function spannerCGToolExec(){
+  function activeCodeGraphClient(){
     const url = configuredSpannerCGBridgeUrl();
-    if(!url) return null;
-    try{ return createSpannerCGToolExecutor(createSpannerCGClient({ bridgeUrl: url })); }catch(_){ return null; }
+    if(url){
+      try{ return createSpannerCGClient({ bridgeUrl: url }); }catch(_){}
+    }
+    return createNativeCodeGraphClient({
+      getStore: async () => {
+        if(!fs) throw new Error('Workspace filesystem is not mounted yet.');
+        const { store } = await loadOrIndexWorkspace({
+          listDir: (p) => fs.list(p),
+          readFile: (p) => fs.read(p),
+          writeFile: (p, text) => fs.write(p, text),
+          root: '.',
+          repo: 'workspace',
+        });
+        return store;
+      },
+    });
+  }
+  function spannerCGToolExec(){
+    try{ return createSpannerCGToolExecutor(activeCodeGraphClient()); }catch(_){ return null; }
   }
   if(nak?.experimental_commands?.register){
     try{
-      const cgClient = createSpannerCGClient({ bridgeUrl: configuredSpannerCGBridgeUrl() || undefined });
-      Promise.resolve(registerSpannerCGCommands(nak, cgClient)).catch(()=>{});
+      Promise.resolve(registerSpannerCGCommands(nak, activeCodeGraphClient())).catch(()=>{});
     }catch(_){}
   }
 
