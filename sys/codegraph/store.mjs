@@ -6,6 +6,21 @@ import { extractFileGraph } from './extract.mjs';
 
 export const GRAPH_SCHEMA_VERSION = 1;
 
+/** Fast deterministic 64-bit FNV-1a hex content hash (browser + Node, sync). */
+export function contentHash(text) {
+  const s = String(text ?? '');
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= (c + i) & 0xff;
+    h2 = Math.imul(h2, 0x01000193);
+  }
+  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}:${s.length}`;
+}
+
 function isTestPath(file) {
   return /(?:^|\/)(?:test|tests|__tests__)\/|\.(?:test|spec)\.[A-Za-z0-9]+$/i.test(String(file || ''));
 }
@@ -18,6 +33,7 @@ export function createCodeGraphStore() {
   const reverse = new Map();    // toId -> Map<fromId, { kind, line }>
   const rawCalls = [];          // [{ fromId, calleeName, line }]
   const imports = [];           // [{ repo, file, specifier, line }]
+  const fileHashes = new Map(); // `${repo}::${file}` -> contentHash
 
   function addNode(node) {
     nodes.set(node.id, node);
@@ -50,6 +66,27 @@ export function createCodeGraphStore() {
     }
   }
 
+  function removeFileData(repo, file) {
+    const fKey = `${repo}::${file}`;
+    const ids = byFile.get(fKey);
+    if (ids) {
+      for (const id of ids) {
+        const n = nodes.get(id);
+        if (n) byName.get(n.name.toLowerCase())?.delete(id);
+        nodes.delete(id);
+      }
+      byFile.delete(fKey);
+    }
+    const prefix = `${repo}::${file}::`;
+    for (let i = rawCalls.length - 1; i >= 0; i--) {
+      if (rawCalls[i].fromId.startsWith(prefix)) rawCalls.splice(i, 1);
+    }
+    for (let i = imports.length - 1; i >= 0; i--) {
+      if (imports[i].repo === repo && imports[i].file === file) imports.splice(i, 1);
+    }
+    fileHashes.delete(fKey);
+  }
+
   function indexFiles(files = [], { repo = 'workspace', clearRepo = true } = {}) {
     if (clearRepo) {
       for (const [id, n] of [...nodes.entries()]) {
@@ -57,6 +94,7 @@ export function createCodeGraphStore() {
           nodes.delete(id);
           byName.get(n.name.toLowerCase())?.delete(id);
           byFile.delete(`${n.repo}::${n.file}`);
+          fileHashes.delete(`${n.repo}::${n.file}`);
         }
       }
       for (let i = rawCalls.length - 1; i >= 0; i--) {
@@ -70,15 +108,65 @@ export function createCodeGraphStore() {
     let indexedFiles = 0;
     for (const f of files) {
       if (!f || typeof f.path !== 'string') continue;
-      const extracted = extractFileGraph(f.path, f.content, { repo });
+      const normFile = f.path.replace(/\\/g, '/').replace(/^\.?\//, '');
+      const extracted = extractFileGraph(normFile, f.content, { repo });
       if (!extracted.language) continue;
       indexedFiles++;
+      fileHashes.set(`${repo}::${normFile}`, contentHash(f.content));
       for (const n of extracted.nodes) addNode(n);
       for (const c of extracted.calls) rawCalls.push(c);
       for (const imp of extracted.imports) imports.push({ repo, ...imp });
     }
     rebuildEdges();
     return { repo, indexedFiles, ...stats() };
+  }
+
+  /**
+   * Per-file content-hash incremental indexing (SpannerCG pattern):
+   * - Unchanged files are skipped without re-parsing.
+   * - Added/modified files replace only their own nodes/edges.
+   * - Deleted files are pruned cleanly.
+   */
+  function indexFilesIncremental(files = [], { repo = 'workspace' } = {}) {
+    const seenKeys = new Set();
+    let updatedFiles = 0;
+    let skippedFiles = 0;
+    let removedFiles = 0;
+
+    for (const f of files) {
+      if (!f || typeof f.path !== 'string') continue;
+      const normFile = f.path.replace(/\\/g, '/').replace(/^\.?\//, '');
+      const fKey = `${repo}::${normFile}`;
+      const hash = contentHash(f.content);
+      seenKeys.add(fKey);
+
+      if (fileHashes.get(fKey) === hash) {
+        skippedFiles++;
+        continue;
+      }
+
+      removeFileData(repo, normFile);
+      const extracted = extractFileGraph(normFile, f.content, { repo });
+      if (!extracted.language) continue;
+      updatedFiles++;
+      fileHashes.set(fKey, hash);
+      for (const n of extracted.nodes) addNode(n);
+      for (const c of extracted.calls) rawCalls.push(c);
+      for (const imp of extracted.imports) imports.push({ repo, ...imp });
+    }
+
+    const repoPrefix = `${repo}::`;
+    for (const fKey of [...fileHashes.keys()]) {
+      if (fKey.startsWith(repoPrefix) && !seenKeys.has(fKey)) {
+        const file = fKey.slice(repoPrefix.length);
+        removeFileData(repo, file);
+        removedFiles++;
+      }
+    }
+
+    const dirty = updatedFiles > 0 || removedFiles > 0;
+    if (dirty) rebuildEdges();
+    return { repo, dirty, updatedFiles, skippedFiles, removedFiles, ...stats() };
   }
 
   function findMatchingNodes({ symbol, repo = '', file = '' } = {}) {
@@ -302,6 +390,7 @@ export function createCodeGraphStore() {
       nodes: [...nodes.values()],
       rawCalls,
       imports,
+      fileHashes: Object.fromEntries(fileHashes.entries()),
     });
   }
 
@@ -315,15 +404,22 @@ export function createCodeGraphStore() {
     byFile.clear();
     rawCalls.length = 0;
     imports.length = 0;
+    fileHashes.clear();
     for (const n of data.nodes) addNode(n);
     for (const c of Array.isArray(data.rawCalls) ? data.rawCalls : []) rawCalls.push(c);
     for (const imp of Array.isArray(data.imports) ? data.imports : []) imports.push(imp);
+    if (data.fileHashes && typeof data.fileHashes === 'object') {
+      for (const [k, v] of Object.entries(data.fileHashes)) {
+        if (typeof v === 'string') fileHashes.set(k, v);
+      }
+    }
     rebuildEdges();
     return stats();
   }
 
   return Object.freeze({
     indexFiles,
+    indexFilesIncremental,
     explore,
     node,
     callers,

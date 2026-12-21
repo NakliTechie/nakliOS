@@ -134,3 +134,10 @@ export function createNativeCodeGraphClient({ getStore }) {
 }
 
 export { createCodeGraphStore };
+export {
+  createOpfsCodeGraphPersistence,
+  syncWorkspaceToOpfs,
+  createNakliOSFsPersistence,
+  syncWorkspaceViaNakliOSFs,
+  OPFS_ROOT_DIR,
+} from './opfs-store.mjs';
