@@ -143,3 +143,26 @@ export function renderTable(result) {
     `live model calls: ${result.liveCalls}${result.liveCalls === 0 ? ' (reproduced from the record alone)' : ''}`].join('\n');
 }
 function sign(n) { return n > 0 ? `+${n}` : String(n); }
+
+// DuoDiscover scoring rule (arXiv:2610.17184): always report the median of several
+// re-runs of the final candidate, never the best score seen.
+export function medianOfReruns(scores = []) {
+  const nums = (Array.isArray(scores) ? scores : []).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+  if (nums.length === 0) return null;
+  const mid = Math.floor(nums.length / 2);
+  return nums.length % 2 === 1 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
+}
+
+export function scoreFinalCandidate(reruns = []) {
+  const scores = (Array.isArray(reruns) ? reruns : [])
+    .map((r) => (typeof r === 'number' ? r : Number(r?.score)))
+    .filter(Number.isFinite);
+  if (scores.length === 0) return { reruns: 0, median: null, min: null, max: null };
+  const sorted = [...scores].sort((a, b) => a - b);
+  return {
+    reruns: sorted.length,
+    median: medianOfReruns(sorted),
+    min: sorted[0],
+    max: sorted[sorted.length - 1],
+  };
+}

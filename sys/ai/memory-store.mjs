@@ -719,3 +719,74 @@ export function reviseTool(){
     },
   };
 }
+
+// ── Beacon success-first promotion + ClickHouse Loom credential guard & pin ──
+
+const CREDENTIAL_PATTERNS = Object.freeze([
+  /\bsk-[A-Za-z0-9_-]{20,}\b/g,
+  /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g,
+  /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\bAIza[0-9A-Za-z_-]{35}\b/g,
+  /\bBearer\s+[A-Za-z0-9._-]{20,}\b/gi,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
+]);
+
+export function containsCredentialShape(text) {
+  const s = String(text ?? '');
+  return CREDENTIAL_PATTERNS.some((re) => {
+    re.lastIndex = 0;
+    return re.test(s);
+  });
+}
+
+export function redactCredentials(text) {
+  let out = String(text ?? '');
+  for (const re of CREDENTIAL_PATTERNS) {
+    re.lastIndex = 0;
+    out = out.replace(re, '[REDACTED_CREDENTIAL]');
+  }
+  return out;
+}
+
+/**
+ * Beacon rule (batch 11): a transcript yields a promoted memory only if the
+ * checked outcome of the run succeeded (`taskSuccess >= minTaskSuccess`) and
+ * the multi-answer mean meets `minMean`. A failed run can never be promoted.
+ */
+export function canPromoteMemoryFromRun({
+  taskSuccess = 0,
+  scores = [],
+  minTaskSuccess = 0.5,
+  minMean = 0.6,
+} = {}) {
+  const ts = Number(taskSuccess);
+  if (!Number.isFinite(ts) || ts < minTaskSuccess) {
+    return { allowed: false, reason: `Run did not succeed (taskSuccess=${ts} < ${minTaskSuccess}); failed runs cannot promote memories.` };
+  }
+  const nums = (Array.isArray(scores) ? scores : []).map(Number).filter(Number.isFinite);
+  if (nums.length > 0) {
+    const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+    if (mean < minMean) {
+      return { allowed: false, mean, reason: `Mean evaluator score (${mean.toFixed(2)}) is below ${minMean}.` };
+    }
+    return { allowed: true, mean, reason: '' };
+  }
+  return { allowed: true, mean: ts, reason: '' };
+}
+
+/** ClickHouse Loom pin guard: a pinned fact cannot be superseded by an agent write. */
+export function isPinnedFact(fact) {
+  if (!fact || typeof fact !== 'object') return false;
+  return fact.pinned === true || /^(true|yes|1)$/i.test(String(fact.meta?.pinned || ''));
+}
+
+export function canSupersedeFact(existingFact, { byOwner = false } = {}) {
+  if (isPinnedFact(existingFact) && !byOwner) {
+    return {
+      allowed: false,
+      reason: `Fact "${existingFact.name || '(unnamed)'}" is pinned by the owner and cannot be superseded by an agent write.`,
+    };
+  }
+  return { allowed: true, reason: '' };
+}
