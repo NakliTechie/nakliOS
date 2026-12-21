@@ -186,3 +186,53 @@ test('createNativeCodeGraphClient wires directly into NakliOS common-rail comman
   assert.equal(out.backend, 'native-browser');
   assert.equal(out.result.affectedSymbols[0].name, 'root');
 });
+
+test('extract indexes class methods, object-literal methods, and Go receiver methods', () => {
+  const store = createCodeGraphStore();
+  store.indexFiles([
+    {
+      path: 'sys/gate.mjs',
+      content: 'export function gateAction(x) { return x; }\n',
+    },
+    {
+      path: 'sys/middleware.mjs',
+      content: [
+        'export function makeMiddleware() {',
+        '  return {',
+        '    handle(point, ctx) {',
+        '      return gateAction(ctx);',
+        '    },',
+        '    run: async (ctx) => {',
+        '      return gateAction(ctx);',
+        '    },',
+        '  };',
+        '}',
+      ].join('\n'),
+    },
+    {
+      path: 'sys/service.ts',
+      content: [
+        'export class Runner {',
+        '  async execute(ctx: any) {',
+        '    return gateAction(ctx);',
+        '  }',
+        '}',
+      ].join('\n'),
+    },
+    {
+      path: 'cmd/server.go',
+      content: [
+        'func (s *Server) HandleReq() {',
+        '  gateAction(s)',
+        '}',
+      ].join('\n'),
+    },
+  ], { repo: 'nakliOS' });
+
+  const imp = store.impact({ symbol: 'gateAction', maxDepth: 2 });
+  const names = imp.affectedSymbols.map((s) => `${s.kind}:${s.name}`);
+  assert.ok(names.includes('method:handle'), `expected method:handle in ${names}`);
+  assert.ok(names.includes('method:run'), `expected method:run in ${names}`);
+  assert.ok(names.includes('method:execute'), `expected method:execute in ${names}`);
+  assert.ok(names.includes('method:HandleReq'), `expected method:HandleReq in ${names}`);
+});

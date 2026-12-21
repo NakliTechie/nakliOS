@@ -91,10 +91,17 @@ function extractCallsFromLines(lines, startIdx, endIdx, ownName) {
   return calls;
 }
 
+const METHOD_IGNORE = new Set([
+  'if', 'for', 'while', 'switch', 'catch', 'else', 'return', 'function',
+  'class', 'constructor', 'new', 'typeof', 'void', 'delete', 'await',
+  'throw', 'try', 'finally', 'with', 'do', 'case', 'default', 'export', 'import',
+]);
+
 function extractJsTs(lines, file, repo, language) {
   const nodes = [];
   const imports = [];
   const calls = [];
+  const seenSpan = new Set();
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -111,11 +118,22 @@ function extractJsTs(lines, file, repo, language) {
     const fnDecl = /^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s*\*?\s+([A-Za-z_$][\w$]*)\s*\(/.exec(line);
     const arrowDecl = /^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/.exec(line);
     const classDecl = /^\s*(?:export\s+(?:default\s+)?)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)\b/.exec(line);
+    // Class methods & object-literal methods: `async handle(point, ctx) {` or `get foo() {`
+    const methodDecl = /^\s*(?:(?:public|private|protected|static|readonly|override)\s+)*(?:async\s+)?(?:get\s+|set\s+)?\*?([A-Za-z_$][\w$]*)\s*\([^;]*\)\s*(?::\s*[^={]+)?\{/.exec(line);
+    // Object-literal property arrow/function: `explore: async (args) => {` or `explore: function(args) {`
+    const propFnDecl = /^\s*([A-Za-z_$][\w$]*)\s*:\s*(?:async\s+)?(?:function\s*\*?\s*\(|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/.exec(line);
+
     if (fnDecl) { name = fnDecl[1]; kind = 'function'; }
     else if (arrowDecl) { name = arrowDecl[1]; kind = 'function'; }
     else if (classDecl) { name = classDecl[1]; kind = 'class'; }
+    else if (propFnDecl && !METHOD_IGNORE.has(propFnDecl[1])) { name = propFnDecl[1]; kind = 'method'; }
+    else if (methodDecl && !METHOD_IGNORE.has(methodDecl[1])) { name = methodDecl[1]; kind = 'method'; }
 
     if (!name) continue;
+    const spanKey = `${name}:${i + 1}`;
+    if (seenSpan.has(spanKey)) continue;
+    seenSpan.add(spanKey);
+
     const endIdx = findBraceBlockEnd(lines, i);
     const id = `${repo}::${file}::${name}:${i + 1}`;
     const source = lines.slice(i, endIdx + 1).join('\n');
@@ -174,10 +192,10 @@ function extractGo(lines, file, repo) {
     const line = lines[i];
     const imp = /^\s*import\s+"([^"]+)"/.exec(line);
     if (imp) { imports.push({ file, specifier: imp[1], line: i + 1 }); continue; }
-    const fnM = /^\s*func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)\s*\(/.exec(line);
+    const fnM = /^\s*func\s+(\([^)]*\)\s*)?([A-Za-z_]\w*)\s*\(/.exec(line);
     const typeM = /^\s*type\s+([A-Za-z_]\w*)\s+(?:struct|interface)\b/.exec(line);
-    const name = fnM?.[1] || typeM?.[1];
-    const kind = fnM ? 'function' : typeM ? 'type' : null;
+    const name = fnM?.[2] || typeM?.[1];
+    const kind = fnM ? (fnM[1] ? 'method' : 'function') : typeM ? 'type' : null;
     if (!name) continue;
     const endIdx = findBraceBlockEnd(lines, i);
     const id = `${repo}::${file}::${name}:${i + 1}`;
