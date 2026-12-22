@@ -24,14 +24,14 @@
       content="Local-first semantic data workbench for analysts. No install, no account, no AI key required."
     />
     <meta name="twitter:image" content="https://naklidata.naklitechie.com/social.png" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-sPbnHwZSKhCxN3LA72W68neDOKErQXXg26so+flQFZk=' 'sha256-Y+oaJhGY3d0xkdTAVsMlzCanpppagO9j8E4JxGSvVYk=' blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https:; img-src 'self' data: blob: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8DURiBQN+FkrYfbQvfDDWyiT8RM77FAtqhZvgTA8PV4=' 'sha256-Y+oaJhGY3d0xkdTAVsMlzCanpppagO9j8E4JxGSvVYk=' blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https:; img-src 'self' data: blob: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; base-uri 'self'; object-src 'none'; form-action 'self'">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%23B5371C'%3E%3Cpath d='M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z'/%3E%3C/svg%3E" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="theme-color" content="#B5371C" />
     <meta name="application-name" content="NakliData" />
     <meta name="mobile-web-app-capable" content="yes" />
     <script>
-/* naklios-sdk:begin ver=2 sha256=52152ed70c3eadf8be3ab9799568b82a68357b0dfecb15c46b15c634e011800d */
+/* naklios-sdk:begin ver=2 sha256=f851e9958d6f12d6dd3cd8705f78de3c64bb6c43ab7ab578bc4f428ef7723d3a */
 /*!
  * naklios.js — cooperative SDK for apps hosted inside NakliOS (Immersive mode)
  *
@@ -1099,9 +1099,10 @@
         exists:     function (path)       { return rpc('naklios:sysfs:exists', fsPayload({ path: path })); },
       },
     },
-    // Ask the host to open a web address in its Browser window, signed in with the person's Chrome
-    // sessions when the companion extension is installed. The host asks the person first. Answers true
-    // when it opened (in the window or, without the extension, a new tab). Standalone: opens a new tab.
+    // Ask the host to open a web address in its Browser window. NakliOS Browser is light browsing only:
+    // it renders in a credentialless iframe with no cookies, so it is not signed in. "Open in Chrome"
+    // opens a normal tab for sign-in. The host asks the person first. Answers true when it opened.
+    // Standalone: opens a new tab.
     experimental_openUrl: function (url) {
       var href = String(url || '');
       if (!/^https?:\/\//i.test(href)) return Promise.reject(new Error('openUrl takes an http(s) address'));

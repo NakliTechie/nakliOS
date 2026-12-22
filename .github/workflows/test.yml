@@ -116,6 +116,30 @@ jobs:
       - name: Verify SDK-vendoring canonical invariants and splicer round-trip
         run: node scripts/test-vendored-sdk.mjs
 
+      - name: Verify experimental_openUrl comment matches light-browsing semantics
+        run: node scripts/test-sdk-openurl-comment.mjs
+
+      - name: Verify Anvil A08 code-mode default token footprint and harness
+        run: node scripts/test-anvil-A08-codemode-default.mjs
+
+      - name: Verify Anvil security, hard-policy, workspace-trust, and middleware boundary
+        run: node sys/ai/test/chunk1-security-policy-middleware.test.mjs
+
+      - name: Verify Anvil paged tool-result handles, turn lifecycle, edit-test-undo, and formatters
+        run: node sys/ai/test/chunk2-efficiency-invariants.test.mjs
+
+      - name: Verify Anvil spend caps, checker seat, orchestrator actions, and memory promotion
+        run: node sys/ai/test/chunk3-caps-orchestrator-memory.test.mjs
+
+      - name: Verify SpannerCG common-rail commands and bridge contract
+        run: node sys/ai/test/spannercg.test.mjs
+
+      - name: Verify browser-native CodeGraph extractor, store, and Rig cg CLI
+        run: node sys/codegraph/test/codegraph.test.mjs
+
+      - name: Verify CodeGraph incremental hashing and OPFS/naklios.fs persistence
+        run: node sys/codegraph/test/opfs-incremental.test.mjs
+
       - name: Verify SDK review staging, source-bound decisions, and replay acknowledgements
         run: node scripts/test-sdk-review-bridge.mjs
 

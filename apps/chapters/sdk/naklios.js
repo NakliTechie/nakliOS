@@ -1065,9 +1065,10 @@
         exists:     function (path)       { return rpc('naklios:sysfs:exists', fsPayload({ path: path })); },
       },
     },
-    // Ask the host to open a web address in its Browser window, signed in with the person's Chrome
-    // sessions when the companion extension is installed. The host asks the person first. Answers true
-    // when it opened (in the window or, without the extension, a new tab). Standalone: opens a new tab.
+    // Ask the host to open a web address in its Browser window. NakliOS Browser is light browsing only:
+    // it renders in a credentialless iframe with no cookies, so it is not signed in. "Open in Chrome"
+    // opens a normal tab for sign-in. The host asks the person first. Answers true when it opened.
+    // Standalone: opens a new tab.
     experimental_openUrl: function (url) {
       var href = String(url || '');
       if (!/^https?:\/\//i.test(href)) return Promise.reject(new Error('openUrl takes an http(s) address'));
