@@ -569,6 +569,23 @@
       return fromStorage || '';
     }catch(_){ return ''; }
   }
+  async function fsReadText(p){
+    try{
+      const r = await fs.read(p, { encoding: 'utf-8' });
+      if(r && r.ok && typeof r.data === 'string') return r.data;
+      if(typeof r === 'string') return r;
+      return null;
+    }catch(_){ return null; }
+  }
+  async function fsListEntries(p){
+    try{
+      const norm = (!p || p === '.' || p === '/') ? '' : String(p).replace(/^\.?\//, '');
+      const r = await fs.list(norm, { recursive: false });
+      if(Array.isArray(r)) return r;
+      if(r && Array.isArray(r.entries)) return r.entries;
+      return [];
+    }catch(_){ return []; }
+  }
   function activeCodeGraphClient(){
     const url = configuredSpannerCGBridgeUrl();
     if(url){
@@ -578,8 +595,8 @@
       getStore: async () => {
         if(!fs) throw new Error('Workspace filesystem is not mounted yet.');
         const ioArgs = {
-          listDir: (p) => fs.list(p),
-          readFile: (p) => fs.read(p),
+          listDir: (p) => fsListEntries(p),
+          readFile: (p) => fsReadText(p),
           root: '.',
           repo: 'workspace',
         };
@@ -4039,7 +4056,7 @@
         const res = await runEditTestUndo({
           edits: ar?.edits || [],
           checkCommand: ar?.checkCommand || '',
-          readFile: async (p) => { try{ return await fs.read(p); }catch(_){ return null; } },
+          readFile: (p) => fsReadText(p),
           writeFile: async (p, content) => { await fs.write(p, content); },
           removeFile: async (p) => { if(typeof fs.remove === 'function') await fs.remove(p); else if(typeof fs.delete === 'function') await fs.delete(p); },
           runCheck: async (cmd) => {
