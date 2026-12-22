@@ -884,7 +884,7 @@ body {
 <!-- naklios.js — cooperative SDK, vendored inline (single-file / no-network ethos).
      Canonical source: https://naklios.dev/sdk/naklios.js (MIT). -->
 <script>
-/* naklios-sdk:begin ver=2 sha256=52152ed70c3eadf8be3ab9799568b82a68357b0dfecb15c46b15c634e011800d */
+/* naklios-sdk:begin ver=2 sha256=f851e9958d6f12d6dd3cd8705f78de3c64bb6c43ab7ab578bc4f428ef7723d3a */
 /*!
  * naklios.js — cooperative SDK for apps hosted inside NakliOS (Immersive mode)
  *
@@ -1952,9 +1952,10 @@ body {
         exists:     function (path)       { return rpc('naklios:sysfs:exists', fsPayload({ path: path })); },
       },
     },
-    // Ask the host to open a web address in its Browser window, signed in with the person's Chrome
-    // sessions when the companion extension is installed. The host asks the person first. Answers true
-    // when it opened (in the window or, without the extension, a new tab). Standalone: opens a new tab.
+    // Ask the host to open a web address in its Browser window. NakliOS Browser is light browsing only:
+    // it renders in a credentialless iframe with no cookies, so it is not signed in. "Open in Chrome"
+    // opens a normal tab for sign-in. The host asks the person first. Answers true when it opened.
+    // Standalone: opens a new tab.
     experimental_openUrl: function (url) {
       var href = String(url || '');
       if (!/^https?:\/\//i.test(href)) return Promise.reject(new Error('openUrl takes an http(s) address'));
