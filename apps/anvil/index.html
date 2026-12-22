@@ -583,7 +583,7 @@
           root: '.',
           repo: 'workspace',
         };
-        const workspaceKey = (typeof curProj === 'string' && curProj) ? curProj : 'default';
+        const workspaceKey = (typeof state !== 'undefined' && state?.activeProject) ? String(state.activeProject) : 'default';
         if(nak?.fs && typeof nak.fs.read === 'function' && typeof nak.fs.write === 'function'){
           try{
             const { store } = await syncWorkspaceViaNakliOSFs({ nakliosFs: nak.fs, ...ioArgs, workspaceKey });
@@ -4529,7 +4529,7 @@
       } : null;
       const runCompaction=compactionOverride();
       if(runCompaction){ t.log.push({k:'system',text:'Compaction experiment on: '+(runCompaction.mode==='every-action'?'before every request':'above '+runCompaction.compactAbove+' tokens, down to '+runCompaction.threshold)+(runCompaction.summarize?', with a summary':', older turns dropped')+' (localStorage anvil-compaction).'}); renderLog(); }
-      const spendCheck = spendCapTracker.checkBudget(curProj || 'default', t.id, 0);
+      const spendCheck = spendCapTracker.checkBudget((typeof state !== 'undefined' && state?.activeProject) ? String(state.activeProject) : 'default', t.id, 0);
       if(!spendCheck.allowed){
         t.log.push({k:'system', text:'⛔ ' + spendCheck.reason}); renderLog();
         throw new Error(spendCheck.reason);
