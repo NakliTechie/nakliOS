@@ -49,7 +49,7 @@ function fixture({ hooksCfg = { preTool: [], postTool: [] }, permissionRules = {
   `, {
     AbortController, createShell, makeToolExecutor, registry, face, fs, mode: 'code', t, state, hooksCfg,
     classifyToolResult, preHookReply, postHookNotes, gateAction, gateEvent, guardCriticalShellInvocation, applyPolicy, policyGrant, POLICY_HINT,
-    withShellContext, decideByRules, applyMode, explainSkillsRefusal, explainGateRefusal,
+    withShellContext, decideByRules, applyMode, readHardPolicy: () => null, explainSkillsRefusal, explainGateRefusal,
     kilnRef: null, jsHost: null,
     runCtx: { t, messages: t.convo, rec: { onEvent: (event) => events.push(event) } },
     pushSystem: (text) => system.push(text),
