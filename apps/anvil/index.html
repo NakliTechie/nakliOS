@@ -515,6 +515,12 @@
   import { gateAction, gateEvent, actionClasses, guardCriticalShellInvocation } from '../../sys/ai/action-gate.mjs';
   import { applyPolicy, grant as policyGrant, revoke as policyRevoke, policyRows, normalisePolicy, POLICY_HINT } from '../../sys/ai/action-policy.mjs';
   import { withShellContext, decideByRules, invalidRules, applyMode, MODES as PERM_MODES, MODE_LABEL as PERM_MODE_LABEL, modeIsLoud } from '../../sys/ai/permission-rules.mjs';
+  import { normaliseHardPolicy } from '../../sys/ai/hard-policy.mjs';
+  import { normaliseTrustStore, grantWorkspaceTrust, revokeWorkspaceTrust, guardWorkspacePromptLoad } from '../../sys/ai/workspace-trust.mjs';
+  import { createToolResultStore, readToolResultTool } from '../../sys/ai/tool-result-handles.mjs';
+  import { createTurnLifecycleEmitter, verifyTurnTrace } from '../../sys/ai/turn-lifecycle.mjs';
+  import { editTestUndoTool, runEditTestUndo } from '../../sys/ai/edit-test-undo.mjs';
+  import { createSpendCapTracker } from '../../sys/ai/spend-cap.mjs';
   import { compactConversation } from '../../sys/ai/compaction.mjs';
   import { makeSummarizer, parseCompactionOverride } from '../../sys/ai/compaction-summary.mjs';
   import { createSlots } from '../../sys/ai/slots.mjs';
@@ -603,6 +609,45 @@
       Promise.resolve(registerSpannerCGCommands(nak, activeCodeGraphClient())).catch(()=>{});
     }catch(_){}
   }
+
+  // Browser-wired #261 runtime controls: orthogonal hard policy, workspace prompt trust,
+  // paged tool-result handles, per-project daily spend cap, and strict turn-lifecycle trace.
+  const toolResultStore = createToolResultStore();
+  function readHardPolicy(){
+    try{ return normaliseHardPolicy(JSON.parse(localStorage.getItem('anvil.hardPolicy') || '{}')); }
+    catch(_){ return normaliseHardPolicy({}); }
+  }
+  function readTrustStore(){
+    try{ return normaliseTrustStore(JSON.parse(localStorage.getItem('anvil.workspaceTrust') || '{}')); }
+    catch(_){ return normaliseTrustStore({}); }
+  }
+  function saveTrustStore(store){
+    try{ localStorage.setItem('anvil.workspaceTrust', JSON.stringify(normaliseTrustStore(store))); }catch(_){}
+  }
+  function readSpendCapConfig(){
+    try{
+      const raw = JSON.parse(localStorage.getItem('anvil.spendCap') || '{}');
+      return {
+        perRunUsd: Number.isFinite(Number(raw.perRunUsd)) ? Number(raw.perRunUsd) : 5,
+        perProjectDailyUsd: Number.isFinite(Number(raw.perProjectDailyUsd)) ? Number(raw.perProjectDailyUsd) : 20,
+      };
+    }catch(_){ return { perRunUsd: 5, perProjectDailyUsd: 20 }; }
+  }
+  const spendCapTracker = createSpendCapTracker(readSpendCapConfig());
+  const anvilRuntime = {
+    getHardPolicy: readHardPolicy,
+    setHardPolicy: (raw) => { const p = normaliseHardPolicy(raw); localStorage.setItem('anvil.hardPolicy', JSON.stringify(p)); return p; },
+    getTrustStore: readTrustStore,
+    grantTrust: (wsId) => { const next = grantWorkspaceTrust(readTrustStore(), wsId); saveTrustStore(next); return next; },
+    revokeTrust: (wsId) => { const next = revokeWorkspaceTrust(readTrustStore(), wsId); saveTrustStore(next); return next; },
+    checkWorkspaceTrust: (wsId, files) => guardWorkspacePromptLoad(readTrustStore(), wsId, files),
+    toolResultStore,
+    spendCapTracker,
+    lastTurnTrace: [],
+    verifyLastTurnTrace: () => verifyTurnTrace(anvilRuntime.lastTurnTrace),
+    codegraph: () => activeCodeGraphClient(),
+  };
+  try{ window.__anvilRuntime = anvilRuntime; }catch(_){}
 
   // ── Rig workspace stack (lifted from Forge) — the agent's file substrate ──
   let backend, fs, git, registry, grant, opLog, face, shell, kilnRef=null;
@@ -3835,10 +3880,10 @@
           if(t){ t.log.push({ k:'system', text:'⛔ Refused — '+byRule.why+'. '+POLICY_HINT }); renderLog(); }
           return 'Refused: '+byRule.why+'. '+POLICY_HINT;
         }
-        let verdict = applyPolicy(gateAction(nm, ar, convoNow), state.policy);
-        // The mode's say. `bypass` waives the prompt but not a deny rule (already handled) and not
-        // the critical tier — the handful of things that cannot be undone.
-        const byMode = applyMode(state.permissionMode, nm, ar, { gateVerdict: verdict });
+        let verdict = applyPolicy(gateAction(nm, ar, convoNow, { taintCheck: true }), state.policy);
+        // The mode's say. `bypass` waives the prompt but not a deny rule (already handled), not
+        // an orthogonal hard policy, and not the critical tier — the handful of things that cannot be undone.
+        const byMode = applyMode(state.permissionMode, nm, ar, { gateVerdict: verdict, hardPolicy: readHardPolicy() });
         if(byMode.decision === 'deny'){
           if(t){ t.log.push({ k:'system', text:'⛔ '+byMode.why }); renderLog(); }
           return 'Refused: '+byMode.why+' '+POLICY_HINT;
@@ -3979,11 +4024,30 @@
       }
       // Common rail: other apps' commands, through the host catalog.
       if(nm==='app_command') return runAppCommand(ar, nak && nak.experimental_commands);
-      // Optional local Spanner Omni + SpannerCG code-graph tools (only offered when local bridge is configured).
+      // Native browser CodeGraph (default, zero Docker) or optional local Spanner Omni bridge.
       if(nm.startsWith('codegraph_')){
         const cgExec = spannerCGToolExec();
-        if(!cgExec) return JSON.stringify({ ok: false, code: 'BRIDGE_DISABLED', error: 'SpannerCG local bridge is not enabled. Set localStorage["anvil.spannercg.bridgeUrl"] = "http://127.0.0.1:7462".' });
+        if(!cgExec) return JSON.stringify({ ok: false, code: 'CODEGRAPH_UNAVAILABLE', error: 'CodeGraph client is unavailable.' });
         return cgExec(nm, ar);
+      }
+      // Paged tool-result handle reader (codegraff #1).
+      if(nm==='read_tool_result'){
+        return JSON.stringify(toolResultStore.readSlice(ar?.handle, ar || {}), null, 2);
+      }
+      // Transactional edit, test, undo on failure (Turnpack pattern).
+      if(nm==='edit_and_verify'){
+        const res = await runEditTestUndo({
+          edits: ar?.edits || [],
+          checkCommand: ar?.checkCommand || '',
+          readFile: async (p) => { try{ return await fs.read(p); }catch(_){ return null; } },
+          writeFile: async (p, content) => { await fs.write(p, content); },
+          removeFile: async (p) => { if(typeof fs.remove === 'function') await fs.remove(p); else if(typeof fs.delete === 'function') await fs.delete(p); },
+          runCheck: async (cmd) => {
+            const out = await shell.run(cmd);
+            return { exitCode: Number(out?.code ?? (out?.ok ? 0 : 1)), output: String(out?.text || out?.stdout || out?.stderr || '') };
+          },
+        });
+        return JSON.stringify(res, null, 2);
       }
       // History (B2): search and read this project's own run records — the retrieval half
       // of the substrate. Read-only, offered in every mode. Reads persisted records; the
@@ -4331,7 +4395,7 @@
     const simpleAsk = isSimpleAsk(text); // the memory gate — decided once, from the owner's ask
     const tools = runToolset(mode, { verify: !!verify, scopes: grant.scopes, simple: simpleAsk });
     tools.splice(0,tools.length,...codemodeCatalog(tools,{enabled:t.codemodeEnabled===true,mode,selectedRange:!!rangeRun,rail:railHosted()}));
-    if(!rangeRun && configuredSpannerCGBridgeUrl()) tools.splice(tools.length,0,...spannerCGTools());
+    if(!rangeRun && !simpleAsk) tools.splice(tools.length,0,...spannerCGTools(), readToolResultTool(), ...(mode==='code' ? [editTestUndoTool()] : []));
     if(rangeRun) tools.splice(0,tools.length,...tools.filter(tool=>RANGE_EDIT_TOOLS.has(tool.function?.name)));
     // A4: why a tool is or is not available in THIS run — into the record (the mode button carries the
     // same sentence, recomputed on every switch in setModeBtn). The fourth state, `unavailable`, has
@@ -4465,14 +4529,31 @@
       } : null;
       const runCompaction=compactionOverride();
       if(runCompaction){ t.log.push({k:'system',text:'Compaction experiment on: '+(runCompaction.mode==='every-action'?'before every request':'above '+runCompaction.compactAbove+' tokens, down to '+runCompaction.threshold)+(runCompaction.summarize?', with a summary':', older turns dropped')+' (localStorage anvil-compaction).'}); renderLog(); }
+      const spendCheck = spendCapTracker.checkBudget(curProj || 'default', t.id, 0);
+      if(!spendCheck.allowed){
+        t.log.push({k:'system', text:'⛔ ' + spendCheck.reason}); renderLog();
+        throw new Error(spendCheck.reason);
+      }
+      const turnLifecycle = createTurnLifecycleEmitter({ submissionId: 'sub_' + Date.now(), agentId: 'anvil' });
+      turnLifecycle.start({ taskId: t.id, mode });
+      const trackedExecute = async (name, args, rawCall) => {
+        turnLifecycle.emit('ToolCalled', { name });
+        const rawOut = await captureExecute(name, args, rawCall);
+        if(name === 'read_tool_result' || typeof rawOut !== 'string') return rawOut;
+        const spilled = toolResultStore.maybeSpill(name, rawOut, { callId: rawCall?.id || null });
+        return spilled.text;
+      };
       let result = await driveRun({
         steer, firstBudget, // B2: completions land at the next turn; a turn with nothing to do while a child runs waits
-        mode, convo, sysMsg, tools, infer: recInfer, executeTool:captureExecute, rec,
+        mode, convo, sysMsg, tools, infer: recInfer, executeTool:trackedExecute, rec,
         verify, signal: abortController.signal, onEvent: recEvent, model: runModel, gateNote, readiness, lesson, compact: (m, o)=>compactForOverflow(m, o, runCompaction, abortController && abortController.signal), compactAbove: runCompaction ? runCompaction.compactAbove : null,
         note: (text)=>{ t.log.push({k:'system', text}); renderLog(); },
         onSystemText: (s)=>{ liveSystemText = s; }, // so the budget counts the prompt actually sent
         createdFiles: ()=>runCapture.created(), // the finish check asks about new files the ask did not name
       });
+      if(abortController && abortController.signal.aborted) turnLifecycle.abort('aborted', { stop: result?.stop || 'aborted' });
+      else turnLifecycle.complete({ stop: result?.stop || 'done', steps: result?.steps || 0 });
+      anvilRuntime.lastTurnTrace = turnLifecycle.events();
       // B2: the run is over the moment its loops return — abort the signal NOW, before the record is
       // settled and saved, so a straggler completing in that window takes the hold path and never
       // merges unrecorded (the re-check's probe); the finally below is the backstop.
