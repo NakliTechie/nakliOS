@@ -4060,8 +4060,9 @@
           writeFile: async (p, content) => { await fs.write(p, content); },
           removeFile: async (p) => { if(typeof fs.remove === 'function') await fs.remove(p); else if(typeof fs.delete === 'function') await fs.delete(p); },
           runCheck: async (cmd) => {
-            const out = await shell.run(cmd);
-            return { exitCode: Number(out?.code ?? (out?.ok ? 0 : 1)), output: String(out?.text || out?.stdout || out?.stderr || '') };
+            if(!shell || typeof shell.feed !== 'function') return { exitCode: 1, output: 'Workspace shell is not mounted.' };
+            const r = await shell.feed(String(cmd || ''));
+            return { exitCode: shell.lastCode | 0, output: String((r && r.output) || '') };
           },
         });
         return JSON.stringify(res, null, 2);
