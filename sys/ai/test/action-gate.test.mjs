@@ -273,7 +273,7 @@ assert.equal(decideAction({ risk: 'high', authorization: 'unknown', why: 'w' }).
 }
 
 // ── the app wires it, above the grant and unable to weaken it ─────────────
-assert.match(anvil, /let verdict = applyPolicy\(gateAction\(nm, ar, convoNow\), state\.policy\)/,
+assert.match(anvil, /let verdict = applyPolicy\(gateAction\(nm, ar, convoNow(?:, \{ taintCheck: true \})?\), state\.policy\)/,
   'every tool call is gated, and the owner\'s standing permissions are applied to the verdict');
 assert.match(anvil, /if\(verdict\.outcome === 'deny'\)/, 'and a denial stops the call');
 assert.match(anvil, /return verdict\.rationale\+' '\+POLICY_HINT;/, 'the model is told why, and where the setting is');

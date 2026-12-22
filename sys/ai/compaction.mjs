@@ -31,6 +31,14 @@ import { estimateTokens } from './agent-loop.mjs';
 // the older region and folds it into the next summary, so summaries never stack.
 export const SUMMARY_HEAD = '[coordination] Earlier context (compacted):';
 
+// True for owner-authored user turns; false for loop-authored [coordination] notes
+// (including previous compaction summaries, working-context blocks, and nudges).
+export function isOwnerUserMessage(m) {
+  if (m?.role !== 'user') return false;
+  if (typeof m.content === 'string' && m.content.startsWith('[coordination]')) return false;
+  return true;
+}
+
 function systemPrefixLen(messages) {
   let n = 0;
   while (n < messages.length && messages[n]?.role === 'system') n++;
@@ -203,6 +211,10 @@ export async function compactConversation(messages, {
   // True only when the caller persists a run record of THIS transcript — that record is what
   // an elided body is recoverable from. Default false: promise nothing by default.
   retrievable = false,
+  // Hermes verbatim user-message rule: never summarize or drop owner user turns so early
+  // instructions survive compaction byte-for-byte; compact only assistant, tool, and
+  // loop-authored [coordination] turns.
+  preserveUserMessages = true,
 } = {}) {
   const before = estimate(messages);
   if (before <= threshold) return { messages, compacted: false, method: 'none', artifacts: new Map(), droppedTokens: 0 };
@@ -235,17 +247,30 @@ export async function compactConversation(messages, {
   }
 
   // 2. still over → summarize (or drop) the older region.
-  const olderTokens = estimate(shaken.messages);
+  const preservedUsers = preserveUserMessages ? older.filter(isOwnerUserMessage) : [];
+  const compactable = preserveUserMessages ? older.filter((m) => !isOwnerUserMessage(m)) : older;
+  const compactableShaken = preserveUserMessages ? shaken.messages.filter((m) => !isOwnerUserMessage(m)) : shaken.messages;
+  if (!compactable.length) {
+    return {
+      messages: next,
+      compacted: shaken.saved > 0,
+      method: shaken.saved > 0 ? 'shake' : 'none',
+      artifacts: shaken.artifacts,
+      droppedTokens: shaken.saved,
+      preservedUsers: preservedUsers.length,
+    };
+  }
+  const olderTokens = estimate(compactableShaken);
   if (typeof summarize === 'function') {
     let summary;
-    try { summary = await summarize(older); }
+    try { summary = await summarize(compactable); }
     catch (e) { summary = `[compaction summary unavailable: ${String(e?.message || e)}]`; }
     const summaryMsg = { role: 'user', content: `${SUMMARY_HEAD}\n${summary}` };
-    next = [...system, summaryMsg, ...kept];
-    return { messages: next, compacted: true, method: 'summarize', artifacts: shaken.artifacts, droppedTokens: olderTokens };
+    next = [...system, ...preservedUsers, summaryMsg, ...kept];
+    return { messages: next, compacted: true, method: 'summarize', artifacts: shaken.artifacts, droppedTokens: olderTokens, preservedUsers: preservedUsers.length };
   }
 
-  const marker = { role: 'system', content: `[${older.length} earlier messages (~${olderTokens} tokens) were dropped to stay under the context budget.]` };
-  next = [...system, marker, ...kept];
-  return { messages: next, compacted: true, method: 'drop', artifacts: shaken.artifacts, droppedTokens: olderTokens };
+  const marker = { role: 'system', content: `[${compactable.length} earlier messages (~${olderTokens} tokens) were dropped to stay under the context budget.]` };
+  next = [...system, ...preservedUsers, marker, ...kept];
+  return { messages: next, compacted: true, method: 'drop', artifacts: shaken.artifacts, droppedTokens: olderTokens, preservedUsers: preservedUsers.length };
 }

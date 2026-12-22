@@ -1687,6 +1687,72 @@ await test('U0: a thrown confirmation cancels pending state before propagating t
   assert(!shell.awaitingConfirm, 'the failed call leaves no confirmation for the next call');
 });
 
+await test('omp stop guard 1: pauses with stop:error-streak after 3 consecutive all-errored tool rounds', async () => {
+  let calls = 0;
+  const events = [];
+  const res = await runAgentLoop({
+    messages: [{ role: 'user', content: 'fix it' }],
+    tools: [shellTool()],
+    infer: async () => {
+      calls++;
+      return {
+        content: '',
+        toolCalls: [{ id: `c${calls}`, type: 'function', function: { name: 'shell', arguments: '{"command":"boom"}' } }],
+        finishReason: 'tool_calls',
+      };
+    },
+    executeTool: async () => { throw new Error('tool crashed'); },
+    maxSteps: 10,
+    onEvent: (e) => events.push(e),
+  });
+  eq(res.stop, 'error-streak', 'stopped on consecutive error streak');
+  eq(res.steps, 3, 'stopped after 3 consecutive errored rounds');
+  eq(res.errorStreak, 3, 'reported streak length');
+  assert(events.some((e) => e.type === 'done' && e.reason === 'error-streak'), 'emitted done event with error-streak');
+
+  // A successful round resets the streak.
+  let turn = 0;
+  const res2 = await runAgentLoop({
+    messages: [{ role: 'user', content: 'retry' }],
+    tools: [shellTool()],
+    infer: async () => {
+      turn++;
+      if (turn <= 5) {
+        return { content: '', toolCalls: [{ id: `r${turn}`, type: 'function', function: { name: 'shell', arguments: `{"command":"cmd${turn}"}` } }], finishReason: 'tool_calls' };
+      }
+      return { content: 'recovered', toolCalls: [], finishReason: 'stop' };
+    },
+    executeTool: async (_n, args) => {
+      if (args.command === 'cmd3') return 'ok\n[exit 0]';
+      throw new Error('transient');
+    },
+    maxSteps: 10,
+  });
+  eq(res2.stop, 'done', 'a clean round resets the error streak and lets the run finish');
+});
+
+await test('omp stop guard 2: mid-tool-call finishReason:length stops as truncated without executing incomplete calls', async () => {
+  let executed = 0;
+  const events = [];
+  const res = await runAgentLoop({
+    messages: [{ role: 'user', content: 'write a big file' }],
+    tools: [shellTool()],
+    infer: async () => ({
+      content: 'Starting write...',
+      toolCalls: [{ id: 'cut_1', type: 'function', function: { name: 'shell', arguments: '{"command":"cat <<EOF > a.txt\npartial' } }],
+      finishReason: 'length',
+    }),
+    executeTool: async () => { executed++; return 'should not run'; },
+    maxSteps: 5,
+    onEvent: (e) => events.push(e),
+  });
+  eq(res.stop, 'truncated', 'stops as truncated');
+  eq(executed, 0, 'does not execute incomplete truncated tool calls');
+  assert(/max-output-tokens/.test(res.reason || ''), `reason names max-output-tokens: ${res.reason}`);
+  assert(!res.messages.some((m) => Array.isArray(m.tool_calls) && m.tool_calls.length > 0), 'no unanswered tool_calls left in transcript');
+  assert(events.some((e) => e.type === 'done' && e.reason === 'truncated'), 'emitted done event with truncated');
+});
+
 if (failures.length) {
   console.error(`agent-loop: ${passed} passed, ${failures.length} FAILED`);
   for (const f of failures) console.error(`  FAIL ${f.name}: ${f.message}`);

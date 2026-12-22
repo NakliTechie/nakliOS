@@ -352,7 +352,7 @@ export function earnedFacts(facts, usage, { earnRuns = EARN_RUNS } = {}){
 // written BECAUSE a run failed, so it is exempt. "Did not finish" is a stop that says the work went wrong,
 // not an owner's stop (aborted) or a question (clarify), which say nothing about the fact.
 export const FAIL_RUNS = 3;
-export const FAILED_STOPS = new Set(['max-steps', 'unverified', 'budget', 'no-progress', 'expect-misses', 'truncated', 'error']);
+export const FAILED_STOPS = new Set(['max-steps', 'unverified', 'budget', 'no-progress', 'expect-misses', 'truncated', 'error', 'error-streak']);
 export function unhelpfulFacts(facts, usage, { failRuns = FAIL_RUNS } = {}){
   if (!usage) return [];
   const stale = supersededSet(facts || []);

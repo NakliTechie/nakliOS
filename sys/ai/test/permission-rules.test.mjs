@@ -168,7 +168,7 @@ assert.match(anvil, /if\(byRule\.decision === 'deny'\)\{/, 'and a deny rule refu
 // A deny rule must be checked BEFORE the mode, or bypass would ignore it.
 assert.ok(anvil.indexOf("if(byRule.decision === 'deny')") < anvil.indexOf('const byMode = applyMode('),
   'a deny rule is checked before the mode — otherwise bypass would make deny rules worthless');
-assert.match(anvil, /const byMode = applyMode\(state\.permissionMode, nm, ar, \{ gateVerdict: verdict \}\)/,
+assert.match(anvil, /const byMode = applyMode\(state\.permissionMode, nm, ar, \{ gateVerdict: verdict(?:, hardPolicy: readHardPolicy\(\))? \}\)/,
   'the mode sees the gate verdict, so bypass can still refuse the critical tier');
 assert.match(anvil, /⚠ BYPASS — nothing is asked/, 'a bypassed session says so in the taskbar');
 assert.match(anvil, /title:'Turn on bypass\?'/, 'and turning it on is confirmed, not a single click');

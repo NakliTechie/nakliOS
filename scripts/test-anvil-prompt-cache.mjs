@@ -17,6 +17,7 @@ import { buildMemoryIndex } from '../sys/ai/memory-store.mjs';
 import { buildSkillsIndex } from '../sys/ai/skills.mjs';
 import { inlineModule, extractFunction, extractRegion, evaluate } from './anvil-harness.mjs';
 import { systemMessage, runToolset, reloopMessages, contextMessage } from '../sys/ai/run-assembly.mjs';
+import { buildEndpointChatBody, isOpenRouterAnthropicRoute } from '../sys/ai/agent-protocol.mjs';
 
 const anvil = await readFile(new URL('../apps/anvil/index.html', import.meta.url), 'utf8');
 const assembly = await readFile(new URL('../sys/ai/run-assembly.mjs', import.meta.url), 'utf8');
@@ -153,6 +154,47 @@ assert.equal(digest('same'), digest('same'), 'and is stable for the same context
   assert.ok(working.every((m) => !/Last run/.test(String(m.content))), 'and the episode is not inside the gated block');
   assert.equal(convo3.filter((m) => /^\[coordination\] Last run in this project/.test(String(m.content))).length, 2, 'the episode rides as its own [coordination] message, once per run');
   assert.ok(convo3.findIndex((m) => /Working context/.test(String(m.content))) < convo3.findIndex((m) => /^\[coordination\] Last run/.test(String(m.content))), 'context first, then the episode');
+}
+
+// ── OpenRouter-to-Anthropic cache_control breakpoints ──
+{
+  assert.equal(isOpenRouterAnthropicRoute('https://openrouter.ai/api/v1', 'anthropic/claude-sonnet-4.6'), true);
+  assert.equal(isOpenRouterAnthropicRoute('https://openrouter.ai/api/v1', 'deepseek/deepseek-chat'), false);
+  assert.equal(isOpenRouterAnthropicRoute('https://api.deepseek.com/v1', 'anthropic/claude-sonnet-4.6'), false);
+
+  const origMessages = [
+    { role: 'system', content: 'You are Anvil.' },
+    { role: 'user', content: 'first prompt' },
+    { role: 'assistant', content: 'first reply' },
+    { role: 'user', content: 'second prompt' },
+  ];
+  const origTools = [
+    { type: 'function', function: { name: 'read', description: 'read file' } },
+    { type: 'function', function: { name: 'shell', description: 'run cmd' } },
+  ];
+  const orBody = buildEndpointChatBody({
+    model: 'anthropic/claude-sonnet-4.6',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    messages: origMessages,
+    maxTokens: 4096,
+    tools: origTools,
+  });
+  assert.deepEqual(orBody.messages[0].content, [{ type: 'text', text: 'You are Anvil.', cache_control: { type: 'ephemeral' } }], 'OpenRouter Anthropic route marks system message');
+  assert.deepEqual(orBody.messages[3].content, [{ type: 'text', text: 'second prompt', cache_control: { type: 'ephemeral' } }], 'OpenRouter Anthropic route marks last user/assistant message');
+  assert.equal(orBody.tools[0].cache_control, undefined, 'only the last tool carries cache_control');
+  assert.deepEqual(orBody.tools[1].cache_control, { type: 'ephemeral' }, 'OpenRouter Anthropic route marks last tool');
+  assert.equal(typeof origMessages[0].content, 'string', 'caller messages are not mutated');
+  assert.equal(origTools[1].cache_control, undefined, 'caller tools are not mutated');
+
+  const dsBody = buildEndpointChatBody({
+    model: 'deepseek-chat',
+    baseUrl: 'https://api.deepseek.com/v1',
+    messages: origMessages,
+    maxTokens: 4096,
+    tools: origTools,
+  });
+  assert.equal(typeof dsBody.messages[0].content, 'string', 'non-OpenRouter route leaves system message untouched');
+  assert.equal(dsBody.tools[1].cache_control, undefined, 'non-OpenRouter route adds no cache_control to tools');
 }
 
 console.log('anvil-prompt-cache: the system prefix is stable, the volatile context is change-gated (the per-run episode rides outside it), and the tool list does not depend on the store');
