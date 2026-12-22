@@ -7541,6 +7541,7 @@ async function aiGenerateEndpoint(request){
         tools:request.tools,
         toolChoice:request.toolChoice,
         stream:true,
+        baseUrl:request.model.baseUrl,
       })
     : {
         model:request.model.model,

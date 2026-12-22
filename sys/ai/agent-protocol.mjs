@@ -220,16 +220,79 @@ export function clampAgentMaxTokens(requested, limits = AGENT_LIMITS) {
   return Math.max(limits.minOutputTokens, Math.min(limits.maxOutputTokens, n));
 }
 
+// True when an OpenAI-compatible request targets an Anthropic Claude model via OpenRouter,
+// which forwards Anthropic-style `cache_control: { type: 'ephemeral' }` breakpoints.
+export function isOpenRouterAnthropicRoute(baseUrl, model) {
+  if (typeof baseUrl !== 'string' || typeof model !== 'string') return false;
+  if (!model.trim().toLowerCase().startsWith('anthropic/')) return false;
+  try {
+    const host = new URL(baseUrl).hostname.toLowerCase();
+    return host === 'openrouter.ai' || host.endsWith('.openrouter.ai');
+  } catch (_) {
+    return false;
+  }
+}
+
+function withEphemeralCacheOnMessage(message) {
+  const cc = { type: 'ephemeral' };
+  if (typeof message?.content === 'string') {
+    if (!message.content) return null;
+    return { ...message, content: [{ type: 'text', text: message.content, cache_control: cc }] };
+  }
+  if (Array.isArray(message?.content) && message.content.length) {
+    let lastTextIdx = -1;
+    for (let i = message.content.length - 1; i >= 0; i--) {
+      if (message.content[i]?.type === 'text' && typeof message.content[i]?.text === 'string' && message.content[i].text) {
+        lastTextIdx = i;
+        break;
+      }
+    }
+    if (lastTextIdx < 0) return null;
+    const parts = message.content.map((p, i) => (i === lastTextIdx ? { ...p, cache_control: cc } : p));
+    return { ...message, content: parts };
+  }
+  return null;
+}
+
+// Attach Anthropic ephemeral cache breakpoints (system, last tool, last user/assistant turn)
+// to an OpenRouter-routed OpenAI-compatible chat body without mutating caller inputs.
+export function applyOpenRouterAnthropicCache(body) {
+  const out = { ...body };
+  if (Array.isArray(body.messages) && body.messages.length) {
+    const msgs = body.messages.slice();
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i]?.role === 'system' || msgs[i]?.role === 'developer') {
+        const marked = withEphemeralCacheOnMessage(msgs[i]);
+        if (marked) { msgs[i] = marked; break; }
+      }
+    }
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i]?.role === 'user' || msgs[i]?.role === 'assistant') {
+        const marked = withEphemeralCacheOnMessage(msgs[i]);
+        if (marked) { msgs[i] = marked; break; }
+      }
+    }
+    out.messages = msgs;
+  }
+  if (Array.isArray(body.tools) && body.tools.length) {
+    const tools = body.tools.slice();
+    const last = tools.length - 1;
+    tools[last] = { ...tools[last], cache_control: { type: 'ephemeral' } };
+    out.tools = tools;
+  }
+  return out;
+}
+
 // Build the OpenAI-compatible /chat/completions request body. `tools`,
 // `tool_choice`, and `stream` are included only when meaningful — an endpoint
 // that never sees a `tools` key behaves exactly as narrow chat did.
-export function buildEndpointChatBody({ model, messages, maxTokens, tools, toolChoice, stream = true }) {
+export function buildEndpointChatBody({ model, messages, maxTokens, tools, toolChoice, stream = true, baseUrl = '' }) {
   const body = { model, messages, max_tokens: maxTokens, stream };
   if (tools && tools.length) {
     body.tools = tools;
     if (toolChoice !== undefined) body.tool_choice = toolChoice;
   }
-  return body;
+  return isOpenRouterAnthropicRoute(baseUrl, model) ? applyOpenRouterAnthropicCache(body) : body;
 }
 
 // Streamed tool calls arrive as partial deltas keyed by index: the first delta

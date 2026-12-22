@@ -165,7 +165,7 @@ await test('compaction drops the older region (with a marker) when no summarizer
   const msgs = [
     { role: 'system', content: 'sys' },
     { role: 'user', content: big(40_000) },
-    { role: 'assistant', content: 'old reply' },
+    { role: 'assistant', content: big(40_000) },
     { role: 'user', content: 'recent' },
     { role: 'assistant', content: 'ok' },
   ];
@@ -368,6 +368,55 @@ await test('C2: old small results collapse once their total is worth it — befo
   // a cut result is never cut again
   const once = shakeSmall(Array.from({ length: 80 }, (_, i) => ({ role: 'tool', content: String(i) + 'z'.repeat(150) })), { aggregateTokens: 10 });
   eq(shakeSmall(once.messages, { aggregateTokens: 10 }).collapsed, 0, 'a second pass finds nothing to cut');
+});
+
+await test('Hermes verbatim user-message rule: every owner user message survives summarize, drop, and re-compaction byte-for-byte', async () => {
+  const u1 = 'NEVER modify config/prod.json or drop existing migrations.';
+  const u2 = 'Also keep all error codes uppercase (E_AUTH, E_QUOTA).';
+  const u3 = 'Now finish the handler and run the tests.';
+  const coord = '[coordination] Working context for this run\n\n## memory';
+  const msgs = [
+    { role: 'system', content: 'sys' },
+    { role: 'user', content: u1 },
+    { role: 'user', content: coord },
+    { role: 'assistant', content: 'working on it ' + big(20_000) },
+    { role: 'user', content: u2 },
+    { role: 'assistant', content: 'still working ' + big(20_000) },
+    { role: 'user', content: u3 },
+    { role: 'assistant', content: 'ok' },
+  ];
+
+  let summarizedInput = null;
+  const r = await compactConversation(msgs, {
+    threshold: 4_000,
+    keepRecentTokens: 200,
+    summarize: async (older) => { summarizedInput = older; return 'earlier assistant work summarized'; },
+  });
+  eq(r.method, 'summarize', 'summarized');
+  eq(r.preservedUsers, 2, 'two older owner user turns preserved');
+  // Every owner user turn survives byte-for-byte, in order, and was NOT handed to summarize().
+  const ownerContents = r.messages.filter((m) => m.role === 'user' && !m.content.startsWith('[coordination]')).map((m) => m.content);
+  eq(JSON.stringify(ownerContents), JSON.stringify([u1, u2, u3]), 'all owner user messages survived verbatim in order');
+  assert(summarizedInput.every((m) => m.content !== u1 && m.content !== u2), 'owner user messages were not sent to the summarizer');
+  assert(summarizedInput.some((m) => m.content === coord), '[coordination] user turn WAS compacted');
+
+  // Second compaction pass: owner user messages still survive byte-for-byte, previous summary folds in.
+  const msgs2 = [...r.messages, { role: 'assistant', content: 'more work ' + big(25_000) }, { role: 'user', content: 'final check' }];
+  let summarized2 = null;
+  const r2 = await compactConversation(msgs2, {
+    threshold: 4_000,
+    keepRecentTokens: 200,
+    summarize: async (older) => { summarized2 = older; return 'folded summary 2'; },
+  });
+  const ownerContents2 = r2.messages.filter((m) => m.role === 'user' && !m.content.startsWith('[coordination]')).map((m) => m.content);
+  eq(JSON.stringify(ownerContents2), JSON.stringify([u1, u2, u3, 'final check']), 'second compaction still preserves every owner user message byte-for-byte');
+  assert(summarized2.some((m) => /earlier assistant work summarized/.test(m.content || '')), 'prior summary was folded instead of stacking');
+
+  // Drop path (no summarizer): owner user messages still survive verbatim.
+  const dropped = await compactConversation(msgs, { threshold: 4_000, keepRecentTokens: 200 });
+  eq(dropped.method, 'drop', 'drop path');
+  const dropOwners = dropped.messages.filter((m) => m.role === 'user' && !m.content.startsWith('[coordination]')).map((m) => m.content);
+  eq(JSON.stringify(dropOwners), JSON.stringify([u1, u2, u3]), 'drop path preserves every owner user message verbatim');
 });
 
 if (failures.length) {

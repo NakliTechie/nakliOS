@@ -37,7 +37,7 @@ test('the actual app consumer preserves wrapped deny and ask decisions in bypass
   assert.ok(start >= 0 && end > start, 'the app rule/mode consumer must remain executable under this behavioral seam');
   // Execute the actual consumer, replacing unrelated policy/action-gate calls with an allowed verdict.
   const consume = new Function('state', 'nm', 'ar', 'decideByRules', 'applyMode', 'applyPolicy', 'gateAction',
-    `const t=null, convoNow=[], POLICY_HINT=''; ${source.slice(start, end)} return verdict;`);
+    `const t=null, convoNow=[], POLICY_HINT='', readHardPolicy=()=>null; ${source.slice(start, end)} return verdict;`);
   for (const command of wrappers.filter((command) => !aliases.some(([alias]) => alias === command))) {
     const run = (permissionRules) => consume({ permissionMode: 'bypass', permissionRules }, 'shell', { command },
       decideByRules, applyMode, (value) => value, () => ({ outcome: 'allow', liftable: true }));

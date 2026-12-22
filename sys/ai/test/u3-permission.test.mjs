@@ -11,7 +11,7 @@ const end = source.indexOf('// AC-7b: a liftable refusal is ASKED', start);
 assert.ok(start >= 0 && end > start, 'the actual app consumer remains accessible for behavioral verification');
 // This executes the production consumer. Only unrelated action/policy machinery is substituted.
 const consume = new Function('state', 'nm', 'ar', 'decideByRules', 'applyMode', 'applyPolicy', 'gateAction',
-  `const t=null, convoNow=[], POLICY_HINT=''; ${source.slice(start, end)} return verdict;`);
+  `const t=null, convoNow=[], POLICY_HINT='', readHardPolicy=()=>null; ${source.slice(start, end)} return verdict;`);
 function consumer(command, permissionRules, permissionMode = 'bypass', verdict = { outcome: 'allow', liftable: true }) {
   return consume({ permissionMode, permissionRules }, 'shell', { command }, decideByRules, applyMode, (value) => value, () => verdict);
 }
@@ -146,7 +146,7 @@ const contextStart = source.indexOf("if (['shell', 'bash', 'sh'].includes(nm)) a
 const { withShellContext } = permissionModule;
 const consumeLive = contextStart >= 0 && contextStart < start
   ? new Function('state', 'nm', 'ar', 'shell', 'withShellContext', 'decideByRules', 'applyMode', 'applyPolicy', 'gateAction',
-    `const t=null, convoNow=[], POLICY_HINT=''; ${source.slice(contextStart, end)} return verdict;`)
+    `const t=null, convoNow=[], POLICY_HINT='', readHardPolicy=()=>null; ${source.slice(contextStart, end)} return verdict;`)
   : null;
 function liveConsumer(ctx, command, permissionRules, args = {}) {
   assert.equal(typeof consumeLive, 'function', 'the app attaches trusted live shell state before deciding rules');

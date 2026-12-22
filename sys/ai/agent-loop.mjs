@@ -305,6 +305,9 @@ export const WAIT_CAP_MS = 240_000;
 // misses IN A ROW stop the run — the agent's model of the workspace is wrong, and edits made on a
 // wrong model land damage. A single miss is information; a streak is a verdict. 0 disables.
 export const EXPECT_MISS_STREAK = 3;
+// Consecutive all-errored tool rounds (malformed JSON args or thrown tool execution errors) that
+// pause the run rather than burning more turns. 0 disables.
+export const ERROR_STREAK = 3;
 // The verdict the runner appended to a graded tool result — the word after the LAST marker.
 export function expectVerdictIn(text) {
   const s = String(text ?? ''); const i = s.lastIndexOf(EXPECT_MARKER);
@@ -372,6 +375,7 @@ export async function runAgentLoop({
   steer = null,            // CRIB-B B2: a steer queue (sys/ai/steer.mjs) — what arrives mid-turn lands at the next turn
   waitCapMs = WAIT_CAP_MS, // B2: how long one waiting turn may wait when there is no wall clock to bound it
   expectMissStreak = EXPECT_MISS_STREAK, // D1: consecutive missed predictions that stop the run (0 = never)
+  errorStreak = ERROR_STREAK,            // consecutive all-errored tool rounds that stop the run (0 = never)
   prepareRequest = null,   // (messages) => { messages, pruned, saved } — shrinks the COPY each request sends
                            // (sys/ai/supersede-prune.mjs); the transcript keeps every result
   compact = null,          // C1: async (messages) => { messages, method } | null — shrinks the transcript after a context overflow
@@ -403,6 +407,7 @@ export async function runAgentLoop({
   let verifyRounds = 0;
   let repetitionStops = 0; // replies the host's repeat guard stopped this run (finishReason 'repetition')
   let expectMisses = 0, expectStreak = 0; // D1: missed predictions this run, and in a row
+  let consecutiveErrors = 0; // consecutive rounds where every executed tool call errored
   const startedAt = now();
   // The finish check runs at most once, and only while a step is left for the model to act on its note:
   // a note on the last step would turn a finished run into a max-steps stop.
@@ -638,6 +643,15 @@ export async function runAgentLoop({
       return { messages: convo, steps: step + 1, stop: 'done', text: lastText };
     }
 
+    // A reply cut off by max output tokens in the middle of emitting tool calls must not
+    // execute partial/truncated calls or leave unanswered tool_call_ids in the transcript.
+    if (reply?.finishReason === 'length') {
+      convo.push(assistantTurn(content, null));
+      const reason = `max-output-tokens: the reply hit the output-token limit mid-tool-call (${toolCalls.length} incomplete tool call${toolCalls.length === 1 ? '' : 's'} discarded)`;
+      onEvent({ type: 'done', reason: 'truncated', step });
+      return { messages: convo, steps: step + 1, stop: 'truncated', reason, text: lastText };
+    }
+
     // Repeat guard (F7). The identical canonical tool-call set, turn after turn, means the
     // model is going in a circle. This used to STOP the run at the second occurrence, which
     // threw away every run a single sentence would have saved and never told the model what
@@ -650,7 +664,7 @@ export async function runAgentLoop({
     // that seeds the conversation with a later owner turn.)
     for (let i = scannedTo; i < convo.length; i++) {
       const m = convo[i];
-      if (m && m.role === 'user' && !loopAuthored.has(m)) { repeats = 0; prevSignature = null; nudgedAt = -1; break; }
+      if (m && m.role === 'user' && !loopAuthored.has(m)) { repeats = 0; prevSignature = null; nudgedAt = -1; consecutiveErrors = 0; break; }
     }
     scannedTo = convo.length;
 
@@ -674,6 +688,7 @@ export async function runAgentLoop({
     // owns completion, so it runs the gate and either accepts or rejects.
     let gateGreen = false;
     const stepResults = [];
+    let stepToolTotal = 0, stepToolErrors = 0;
     // F9: one execution, its outcome captured rather than thrown, so a batch member's failure
     // is reported at its own place in the order and cannot take the batch down with it.
     const runOne = async (n, args, c) => {
@@ -789,8 +804,10 @@ export async function runAgentLoop({
       }
 
       const parsed = parseToolArguments(call);
+      stepToolTotal++;
       let resultText;
       if (!parsed.ok) {
+        stepToolErrors++;
         resultText = `Error: could not parse arguments as JSON: ${parsed.error}`;
         onEvent({ type: 'tool-error', name, id, error: parsed.error, kind: 'invalid_args', step });
         // The executed path emits tool-result after a throw; this path did not, so the record
@@ -820,7 +837,7 @@ export async function runAgentLoop({
             while (poolEnd < toolCalls.length && parallelOk(toolCalls[poolEnd].function?.name || '') && parseToolArguments(toolCalls[poolEnd]).ok) poolEnd++;
             started.add(i); active++;
             let pending, invoked = false;
-            const failed = (e) => { resultText = `Error: ${String(e?.message || e)}`; onEvent({ type: 'tool-error', name, id, error: String(e?.message || e), kind: 'execution_error', step }); };
+            const failed = (e) => { stepToolErrors++; resultText = `Error: ${String(e?.message || e)}`; onEvent({ type: 'tool-error', name, id, error: String(e?.message || e), kind: 'execution_error', step }); };
             // Invoked BEFORE the members behind it start, so starts stay in request order; a
             // synchronous throw is reported here, in this tick.
             try { pending = executeTool(name, parsed.value, call); invoked = true; } catch (e) { failed(e); }
@@ -831,13 +848,14 @@ export async function runAgentLoop({
             const ran = await inFlight.get(i);
             inFlight.delete(i);
             resultText = ran.text;
-            if (ran.error != null) onEvent({ type: 'tool-error', name, id, error: ran.error, kind: 'execution_error', step });
+            if (ran.error != null) { stepToolErrors++; onEvent({ type: 'tool-error', name, id, error: ran.error, kind: 'execution_error', step }); }
           }
         } else {
           // Exclusive: the serial path, untouched — a synchronous throw is reported in the same tick.
           try {
             resultText = await executeTool(name, parsed.value, call);
           } catch (e) {
+            stepToolErrors++;
             resultText = `Error: ${String(e?.message || e)}`;
             onEvent({ type: 'tool-error', name, id, error: String(e?.message || e), kind: 'execution_error', step });
           }
@@ -900,9 +918,24 @@ export async function runAgentLoop({
       pendingNudge = null;
     }
 
+    if (stepToolTotal > 0) {
+      consecutiveErrors = stepToolErrors === stepToolTotal ? consecutiveErrors + 1 : 0;
+    }
+
     if (gateGreen && !(await checkFinish(step))) {
       onEvent({ type: 'done', reason: 'verified', step });
       return { messages: convo, steps: step + 1, stop: 'done', verified: true, text: lastText };
+    }
+    if (errorStreak > 0 && consecutiveErrors >= errorStreak) {
+      onEvent({ type: 'done', reason: 'error-streak', step });
+      return {
+        messages: convo,
+        steps: step + 1,
+        stop: 'error-streak',
+        reason: `${consecutiveErrors} consecutive rounds failed with tool errors — paused to avoid burning more turns`,
+        text: lastText,
+        errorStreak: consecutiveErrors,
+      };
     }
     // D1: the streak — stop, as its own recorded stop, so the owner (or the supervisor's re-plan)
     // looks before anything else lands on a model of the workspace that has now been shown wrong.
