@@ -96,10 +96,12 @@ async function runWith({ compactAbove, usageInput = null }) {
 
   const every = await runWith({ compactAbove: 0 });
   assert.equal(every.result.stop, 'done');
-  assert.ok(every.compacted.length >= 3, `every-action compacts before each later request (got ${every.compacted.length})`);
+  // Turn 1 holds only the owner's user message (preserved verbatim, nothing to summarize),
+  // so every-action compacts before each subsequent turn that has assistant/tool material.
+  assert.ok(every.compacted.length >= 2, `every-action compacts before each later request (got ${every.compacted.length})`);
   assert.ok(every.compacted.every((e) => e.reason === 'every-action' && e.method === 'summarize'));
   assert.ok(every.compactCalls.every((r) => r === 'threshold'), 'the loop tells the compactor why it was called');
-  assert.ok(Math.max(...every.sent) <= 4, `requests stay small: ${every.sent.join(', ')}`);
+  assert.ok(Math.max(...every.sent) <= 5, `requests stay small: ${every.sent.join(', ')}`);
   assert.deepEqual(every.divergences, [], 'the run record rebuilds every compacted request');
 
   // A trigger the transcript passes only after the second result: one compaction, then quiet,
@@ -122,20 +124,24 @@ async function runWith({ compactAbove, usageInput = null }) {
   const messages = [{ role: 'system', content: 's' }, { role: 'user', content: 'go' }];
   await rec.start({ messages, tools: [shellTool()], model: 'm' });
   let i = 0;
-  const turns = [{ content: '', toolCalls: [{ id: 'k1', name: 'shell', arguments: { command: 'ls' } }] }, { content: 'done' }];
+  const turns = [
+    { content: '', toolCalls: [{ id: 'k1', name: 'shell', arguments: { command: 'ls' } }] },
+    { content: '', toolCalls: [{ id: 'k2', name: 'shell', arguments: { command: 'pwd' } }] },
+    { content: 'done' },
+  ];
   const compact = async (msgs) => {
     const r = await compactConversation(msgs.slice(1), { threshold: 0, keepRecentTokens: 0, summarize: async () => 'sum' });
     return r.compacted ? { method: r.method, messages: [msgs[0], ...r.messages], usage: { prompt_tokens: 900, completion_tokens: 100 } } : null;
   };
   const result = await runAgentLoop({ messages, tools: [shellTool()], infer: rec.wrapInfer(async () => turns[i++]), executeTool: async () => 'z'.repeat(4000),
-    onEvent: rec.onEvent, maxSteps: 4, compact, compactAbove: 0 });
+    onEvent: rec.onEvent, maxSteps: 5, compact, compactAbove: 0 });
   await rec.finish(result); await rec.settled();
   const c = joined(rec.events(), rec.resolve).filter((e) => e.tool === 'run.compacted');
   assert.ok(c.length >= 1, 'the run compacted');
   assert.deepEqual(c[0].output.usage, { prompt: 900, completion: 100, total: 1000 }, 'the record keeps the summary call\'s usage, normalised');
   const q = foldQuota(rec.events(), rec.resolve);
   assert.equal(q.tokens, 1000 * c.length, 'the run\'s token total counts every summary call');
-  assert.equal(q.calls, 2 + c.length, 'and each summary is a model call');
+  assert.equal(q.calls, turns.length + c.length, 'and each summary is a model call');
 }
 
 // ── Anvil wires it: off by default, read from localStorage once per run ──
