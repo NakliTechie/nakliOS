@@ -73,7 +73,9 @@
             "description": "Read-only SELECT projection over mounted tables, e.g. \"SELECT vendor_name, total_amount FROM invoices LIMIT 25\""
           }
         },
-        "required": ["sql"]
+        "required": [
+          "sql"
+        ]
       }
     },
     {
@@ -104,7 +106,9 @@
             "description": "App-relative file path inside apps/naklidata/, e.g. \"sales.csv\" or \"q3.naklidata\""
           }
         },
-        "required": ["path"]
+        "required": [
+          "path"
+        ]
       }
     },
     {
@@ -125,7 +129,9 @@
             "description": "Optional display title for the proposed SQL cell"
           }
         },
-        "required": ["sql"]
+        "required": [
+          "sql"
+        ]
       }
     },
     {
@@ -143,7 +149,16 @@
           },
           "chartType": {
             "type": "string",
-            "enum": ["bar", "line", "area", "scatter", "pie", "histogram", "stat", "table"],
+            "enum": [
+              "bar",
+              "line",
+              "area",
+              "scatter",
+              "pie",
+              "histogram",
+              "stat",
+              "table"
+            ],
             "description": "Chart mark type"
           },
           "xColumn": {
@@ -164,7 +179,11 @@
             "description": "Chart title (1 to 80 characters)"
           }
         },
-        "required": ["inputCellId", "chartType", "title"]
+        "required": [
+          "inputCellId",
+          "chartType",
+          "title"
+        ]
       }
     },
     {
@@ -208,7 +227,13 @@
             "description": "Assertion check kind"
           }
         },
-        "required": ["id", "description", "table", "column", "kind"]
+        "required": [
+          "id",
+          "description",
+          "table",
+          "column",
+          "kind"
+        ]
       }
     },
     {
@@ -235,7 +260,119 @@
             "description": "Cleaning suggestion identifier from schema.describe"
           }
         },
-        "required": ["sourceId", "tableId", "suggestionId"]
+        "required": [
+          "sourceId",
+          "tableId",
+          "suggestionId"
+        ]
+      }
+    },
+    {
+      "name": "ontology_search",
+      "description": "Search public workspace metadata by title.",
+      "scope": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "ontology_get_asset_info",
+      "description": "Get a public class, property or relationship by ID.",
+      "scope": "read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "ontology_list_domains",
+      "description": "List visible ontology page types.",
+      "scope": "read",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "ontology_create_page",
+      "description": "Stage a local glossary draft for review.",
+      "scope": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "ontology_submit_feedback",
+      "description": "Save local feedback about a visible page.",
+      "scope": "write",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "rewind",
+      "description": "Open local session history for the person to choose a checkpoint.",
+      "scope": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "predict.propose",
+      "description": "Open a prediction draft. The user chooses columns and runs the model locally.",
+      "scope": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
       }
     }
   ]
